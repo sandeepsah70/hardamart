@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="hmBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b8c30"/>
+      <stop offset="100%" stop-color="#00551b"/>
+    </linearGradient>
+    <linearGradient id="hmOrange" x1="20" y1="12" x2="48" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff941a"/>
+      <stop offset="100%" stop-color="#f47b00"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#hmBg)"/>
+  <!-- Fresh sprouting leaf above basket -->
+  <path d="M32 23C32 15 39 11 45 12C45 18 40 23 32 23Z" fill="#7ce36e"/>
+  <path d="M32 23C32 17 26 14 21 15C21 20 26 23 32 23Z" fill="#b4f5a3"/>
+  <!-- Basket rim -->
+  <rect x="14" y="25" width="36" height="6" rx="3" fill="url(#hmOrange)"/>
+  <!-- Basket handles -->
+  <path d="M22 25L26 18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M42 25L38 18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Basket body -->
+  <path d="M17 31H47L43.5 47.5C43 49.5 41.2 51 39.1 51H24.9C22.8 51 21 49.5 20.5 47.5L17 31Z" fill="#ffffff"/>
+  <!-- Basket weave ribs -->
+  <path d="M25.5 35.5V46M32 35.5V46M38.5 35.5V46" stroke="#087326" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

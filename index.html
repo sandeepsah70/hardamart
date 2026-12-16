@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087326">
+  <meta name="description" content="Harda Mart – Freshness at your Doorstep. Fresh fruits, vegetables and everyday grocery essentials delivered to your home.">
+  <title>Harda Mart | Freshness at your Doorstep</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Harda Mart Home" data-page="home">
+        <svg class="brand-emblem" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="navBadge" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0b8c30"/>
+              <stop offset="100%" stop-color="#00551b"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#navBadge)"/>
+          <path d="M32 23C32 15 39 11 45 12C45 18 40 23 32 23Z" fill="#7ce36e"/>
+          <path d="M32 23C32 17 26 14 21 15C21 20 26 23 32 23Z" fill="#b4f5a3"/>
+          <rect x="14" y="25" width="36" height="6" rx="3" fill="#f47b00"/>
+          <path d="M22 25L26 18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M42 25L38 18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M17 31H47L43.5 47.5C43 49.5 41.2 51 39.1 51H24.9C22.8 51 21 49.5 20.5 47.5L17 31Z" fill="#ffffff"/>
+          <path d="M25.5 35.5V46M32 35.5V46M38.5 35.5V46" stroke="#087326" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-wordmark">
+          <span class="brand-rule brand-rule-top" aria-hidden="true"></span>
+          <span class="brand-stack">
+            <span class="brand-harda">HARDA</span>
+            <span class="brand-mart">MART</span>
+          </span>
+          <span class="brand-rule brand-rule-bottom" aria-hidden="true"></span>
+          <span class="brand-tagline">Freshness at your Doorstep</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#top" class="nav-link" data-page="home">Home</a>
+        <a href="#categories" class="nav-link">Categories</a>
+        <a href="#app-promo" class="nav-link">App</a>
+        <button type="button" class="nav-link nav-btn" data-page="about">About Us</button>
+        <button type="button" class="nav-link nav-btn" data-page="contact">Contact Us</button>
+        <button type="button" class="nav-link nav-btn" data-page="support">Support</button>
+        <button type="button" class="btn btn-primary btn-sm" data-page="app">Download App</button>
+      </nav>
+
+      <div class="mobile-actions">
+        <button type="button" class="btn btn-primary btn-xs" data-page="app">Get App</button>
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menuToggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileNav"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
+      <div class="container mobile-nav-inner">
+        <a href="#top" class="mobile-nav-link" data-page="home">Home</a>
+        <a href="#categories" class="mobile-nav-link">Fresh Categories</a>
+        <a href="#app-promo" class="mobile-nav-link">Mobile App</a>
+        <a href="#benefits" class="mobile-nav-link">Why Harda Mart</a>
+        <a href="#important-links" class="mobile-nav-link">Important Links</a>
+        <button type="button" class="mobile-nav-link mobile-nav-btn" data-page="about">About Us</button>
+        <button type="button" class="mobile-nav-link mobile-nav-btn" data-page="contact">Contact Us</button>
+        <button type="button" class="mobile-nav-link mobile-nav-btn" data-page="support">24×7 Support</button>
+        <button type="button" class="btn btn-primary mobile-nav-cta" data-page="app">Download Harda Mart App</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="mainContent">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Fresh Fruits, Vegetables &amp; Everyday Groceries
+          </div>
+          <h1>Freshness at your <span class="accent">Doorstep</span></h1>
+          <p class="hero-lead">
+            Harda Mart brings handpicked fruits, crisp farm vegetables, and daily grocery essentials straight to your home with simple ordering and reliable customer support.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary btn-lg" data-page="app">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Download Our App
+            </button>
+            <button type="button" class="btn btn-outline btn-lg" data-page="support">
+              24×7 Support
+            </button>
+          </div>
+          <ul class="hero-trust" aria-label="Service highlights">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="#087326" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Farm-Fresh Daily Picks
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="#087326" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Convenient Online Ordering
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="#087326" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Doorstep Home Delivery
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-image-card">
+            <img
+              src="assets/hero-fresh-groceries.jpg"
+              alt="Fresh red apples, bananas, oranges, leafy spinach, tomatoes, carrots, bell peppers, and cucumbers in a woven basket and grocery bag"
+              width="1280"
+              height="720"
+            >
+            <div class="floating-badge badge-top">
+              <span class="badge-icon" aria-hidden="true">🥬</span>
+              <div>
+                <strong>100% Fresh Produce</strong>
+                <span>Selected for daily quality</span>
+              </div>
+            </div>
+            <div class="floating-badge badge-bottom">
+              <span class="badge-icon" aria-hidden="true">🚚</span>
+              <div>
+                <strong>Doorstep Delivery</strong>
+                <span>Simple &amp; reliable service</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="section section-soft" id="categories">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Everyday Essentials</span>
+          <h2>Shop Fresh Across Categories</h2>
+          <p>Everything your kitchen needs daily, thoughtfully packed for freshness and convenience.</p>
+        </div>
+
+        <div class="category-grid">
+          <article class="category-card">
+            <div class="cat-icon cat-green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 6c1.5-2.5 4.5-3 6-2-1 2.5-3 4-6 3m0-1c-1.5-2.5-4.5-3-6-2 1 2.5 3 4 6 3m0-1v13m0 0c-4.5 0-7-3-7-7 0-3.2 2-5.5 5-5.5 1 0 1.6.3 2 .5.4-.2 1-.5 2-.5 3 0 5 2.3 5 5.5 0 4-2.5 7-7 7z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Fresh Fruits</h3>
+            <p>Seasonal apples, bananas, oranges, and handpicked orchard fruits for your family.</p>
+          </article>
+
+          <article class="category-card">
+            <div class="cat-icon cat-orange" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 20c4.5 0 8-3.2 8-7.5 0-3-2-5.5-5-6.5-.8-.3-1.8 0-3 0s-2.2-.3-3 0C6 7 4 9.5 4 12.5 4 16.8 7.5 20 12 20z" stroke="currentColor" stroke-width="1.9"/><path d="M12 6c0-2 1.5-3.5 3.5-4M12 6c0-1.8-1.2-3-3-3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Crisp Vegetables</h3>
+            <p>Leafy greens, tomatoes, carrots, cucumbers, and everyday farm-fresh veggies.</p>
+          </article>
+
+          <article class="category-card">
+            <div class="cat-icon cat-green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M6 7h12l1 13H5L6 7z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Daily Groceries</h3>
+            <p>Everyday household staples, grains, spices, and pantry items in one simple place.</p>
+          </article>
+
+          <article class="category-card">
+            <div class="cat-icon cat-orange" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3 10h14l2 5H3v-5z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M17 12h3l1 3h-4v-3zM7 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm10 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" stroke="currentColor" stroke-width="1.9"/></svg>
+            </div>
+            <h3>Doorstep Delivery</h3>
+            <p>Easy checkout and dependable delivery straight to your registered address.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- App Promotion Section -->
+    <section class="section" id="app-promo">
+      <div class="container app-grid">
+        <div class="phone-showcase" aria-hidden="true">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="app-topbar">
+                <span class="app-brand-pill">HARDA MART</span>
+                <span class="app-loc">Doorstep Delivery</span>
+              </div>
+              <div class="app-search">Search fresh fruits, veggies...</div>
+              <div class="app-banner">
+                <strong>Freshness at your Doorstep</strong>
+                <span>Daily fruits &amp; groceries</span>
+              </div>
+              <div class="app-mini-grid">
+                <div class="app-mini-card">
+                  <span class="mini-emoji">🍎</span>
+                  <b>Fresh Apples</b>
+                  <small>Crisp &amp; Sweet</small>
+                </div>
+                <div class="app-mini-card">
+                  <span class="mini-emoji">🥬</span>
+                  <b>Green Spinach</b>
+                  <small>Farm Fresh</small>
+                </div>
+                <div class="app-mini-card">
+                  <span class="mini-emoji">🍅</span>
+                  <b>Red Tomatoes</b>
+                  <small>Daily Pick</small>
+                </div>
+                <div class="app-mini-card">
+                  <span class="mini-emoji">🛒</span>
+                  <b>Groceries</b>
+                  <small>Home Staples</small>
+                </div>
+              </div>
+              <div class="app-cart-bar">
+                <span>Simple &amp; Fast Checkout</span>
+                <strong>Order Now →</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-copy">
+          <span class="section-kicker">Mobile App</span>
+          <h2>Shop Smarter with the Harda Mart App</h2>
+          <p>
+            Browse fresh produce, check current availability, manage your delivery address, and track your orders right from your Android phone.
+          </p>
+          <ul class="app-feature-list">
+            <li>Quick browsing across fresh fruits, vegetables, and daily groceries</li>
+            <li>Transparent order summary, checkout totals, and delivery updates</li>
+            <li>Direct access to 24×7 customer support for orders and refunds</li>
+          </ul>
+          <div class="play-row">
+            <button type="button" class="google-play-btn" data-page="app" aria-label="Get it on Google Play">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3.6 2.3a1.4 1.4 0 00-.6 1.2v17c0 .5.2.9.6 1.2l.1.1 9.5-9.5v-.2L3.7 2.2l-.1.1z" fill="#32BBFF"/>
+                <path d="M16.4 15.5l-3.2-3.2v-.2l3.2-3.2.1.1 3.8 2.1c1.1.6 1.1 1.6 0 2.2l-3.8 2.1-.1.1z" fill="#FFCE00"/>
+                <path d="M16.5 15.4L13.2 12 3.6 21.7c.4.4 1 .4 1.7.1l11.2-6.4z" fill="#F14336"/>
+                <path d="M16.5 8.6L5.3 2.2c-.7-.4-1.3-.3-1.7.1L13.2 12l3.3-3.4z" fill="#00F076"/>
+              </svg>
+              <span>
+                <small>GET IT ON</small>
+                <strong>Google Play</strong>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="section section-soft" id="benefits">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Why Choose Us</span>
+          <h2>Built for Everyday Convenience</h2>
+          <p>Our goal is to make everyday grocery shopping simple, fresh, and dependable.</p>
+        </div>
+
+        <div class="benefits-grid">
+          <article class="benefit-card">
+            <div class="benefit-num">01</div>
+            <h3>Freshness Focus</h3>
+            <p>Helping customers shop confidently for everyday fresh fruits, vegetables, and kitchen staples.</p>
+          </article>
+          <article class="benefit-card">
+            <div class="benefit-num">02</div>
+            <h3>Simple Experience</h3>
+            <p>Clean, phone-friendly and desktop-friendly shopping designed so anyone can order effortlessly.</p>
+          </article>
+          <article class="benefit-card">
+            <div class="benefit-num">03</div>
+            <h3>Reliable Delivery</h3>
+            <p>Bringing orders directly to your provided doorstep address, subject to local service availability.</p>
+          </article>
+          <article class="benefit-card">
+            <div class="benefit-num">04</div>
+            <h3>Customer Support</h3>
+            <p>Responsive 24×7 assistance for order inquiries, cancellations, refunds, and delivery help.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Important Links Section -->
+    <section class="section" id="important-links">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Policies &amp; Information</span>
+          <h2>Important Links</h2>
+          <p>Read our policies, guidelines, and business details anytime.</p>
+        </div>
+
+        <div class="links-grid">
+          <button type="button" class="policy-card" data-page="privacy">
+            <span>Privacy Policy</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="policy-card" data-page="terms">
+            <span>Terms &amp; Conditions</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="policy-card" data-page="about">
+            <span>About Us</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="policy-card" data-page="contact">
+            <span>Contact Us</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="policy-card" data-page="refund">
+            <span>Refund Policy</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="policy-card" data-page="cancellation">
+            <span>Cancellation Policy</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="policy-card" data-page="disclaimer">
+            <span>Disclaimer</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="policy-card" data-page="deletion">
+            <span>Data Deletion Policy</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="policy-card" data-page="community">
+            <span>Community Guidelines</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <a href="#top" class="brand brand-footer" aria-label="Harda Mart Home" data-page="home">
+          <svg class="brand-emblem" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#087326"/>
+            <path d="M32 23C32 15 39 11 45 12C45 18 40 23 32 23Z" fill="#7ce36e"/>
+            <path d="M32 23C32 17 26 14 21 15C21 20 26 23 32 23Z" fill="#b4f5a3"/>
+            <rect x="14" y="25" width="36" height="6" rx="3" fill="#f47b00"/>
+            <path d="M22 25L26 18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M42 25L38 18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M17 31H47L43.5 47.5C43 49.5 41.2 51 39.1 51H24.9C22.8 51 21 49.5 20.5 47.5L17 31Z" fill="#ffffff"/>
+            <path d="M25.5 35.5V46M32 35.5V46M38.5 35.5V46" stroke="#087326" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-wordmark brand-wordmark-light">
+            <span class="brand-rule brand-rule-top" aria-hidden="true"></span>
+            <span class="brand-stack">
+              <span class="brand-harda">HARDA</span>
+              <span class="brand-mart">MART</span>
+            </span>
+            <span class="brand-rule brand-rule-bottom" aria-hidden="true"></span>
+            <span class="brand-tagline">Freshness at your Doorstep</span>
+          </span>
+        </a>
+        <p class="footer-desc">
+          Fresh fruits, crisp vegetables, and everyday grocery essentials brought conveniently to your doorstep.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><button type="button" data-page="home">Home</button></li>
+          <li><button type="button" data-page="about">About Us</button></li>
+          <li><button type="button" data-page="contact">Contact Us</button></li>
+          <li><button type="button" data-page="support">24×7 Support</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Policies</h3>
+        <ul>
+          <li><button type="button" data-page="privacy">Privacy Policy</button></li>
+          <li><button type="button" data-page="terms">Terms &amp; Conditions</button></li>
+          <li><button type="button" data-page="refund">Refund Policy</button></li>
+          <li><button type="button" data-page="deletion">Data Deletion Policy</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Customer Care</h3>
+        <p class="footer-contact-line"><strong>Phone / WhatsApp:</strong> <span id="footerPhone">XXXXXXXXXX</span></p>
+        <p class="footer-contact-line"><strong>Email:</strong> <span id="footerEmail">XXXX@gmail.com</span></p>
+        <p class="footer-contact-line"><strong>Address:</strong> <span id="footerAddress">XXXXXXXXXXXXXXXXXXXXXXXXX</span></p>
+        <div class="social-row" aria-label="Social Media">
+          <button type="button" class="social-btn" data-social="facebook" aria-label="Facebook" title="Facebook">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+          </button>
+          <button type="button" class="social-btn" data-social="youtube" aria-label="YouTube" title="YouTube">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 00-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45a2.75 2.75 0 00-1.94 1.94A28.7 28.7 0 002 12a28.7 28.7 0 00.42 4.81 2.75 2.75 0 001.94 1.94c1.71.45 7.64.45 7.64.45s5.93 0 7.64-.45a2.75 2.75 0 001.94-1.94A28.7 28.7 0 0022 12a28.7 28.7 0 00-.42-4.81zM10 15.2V8.8l5.5 3.2-5.5 3.2z"/></svg>
+          </button>
+          <button type="button" class="social-btn" data-social="whatsapp" aria-label="WhatsApp" title="WhatsApp">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.94 9.94 0 00-8.46 15.17L2 22l4.98-1.52A9.95 9.95 0 1012.04 2zm5.8 14.07c-.24.68-1.42 1.3-1.96 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.27-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.53.26.62.88 2.15.96 2.3.08.16.13.34.03.55-.1.2-.15.34-.3.52-.15.18-.32.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.02 2.12 1.34 2.42 1.49.3.15.48.13.66-.08.18-.21.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.58.35.07.12.07.72-.17 1.4z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <p>© 2026 Harda Mart. All rights reserved.</p>
+        <p class="footer-mini-note">Fresh fruits, vegetables &amp; daily essentials</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <section class="modal">
+      <header class="modal-head">
+        <h2 id="modalTitle">Harda Mart</h2>
+        <button type="button" class="close" id="closeModal" aria-label="Close modal">×</button>
+      </header>
+      <div class="modal-body" id="modalBody"></div>
+      <footer class="modal-foot">© 2026 Harda Mart. All rights reserved.</footer>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
