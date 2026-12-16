@@ -61,11 +61,9 @@ nav{border-top:1px solid #f0f0f0;border-bottom:1px solid #e9e9e9;position:relati
 .catmenu-item span{font-size:11px;color:var(--muted)}
 main{max-width:1200px;margin:auto;padding:0 18px}
 .hero{margin:0 -18px;position:relative;overflow:hidden;background:#084e10}
-.hero-track{display:flex;align-items:flex-start;transition:transform .55s cubic-bezier(.22,.61,.36,1),height .35s ease;will-change:transform}
+.hero-track{display:flex;align-items:center;transition:transform .55s cubic-bezier(.22,.61,.36,1);will-change:transform}
 .hero-slide{flex:0 0 100%;width:100%;min-width:100%;cursor:pointer;display:block}
-.hero-slide img.hero-full{width:100%;height:auto;display:block}
-.hero-pair{display:grid;grid-template-columns:1fr 1fr;gap:0;width:100%}
-.hero-pair img{width:100%;height:auto;display:block}
+.hero-slide img.hero-full{width:100%;height:auto;aspect-ratio:1024/321;object-fit:cover;display:block}
 .hero-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.38);color:#fff;border:0;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:5;transition:background .15s}
 .hero-arrow:hover{background:rgba(0,0,0,.65)}
 .hero-prev{left:10px}
@@ -362,6 +360,7 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
     <label class="paymentopt"><input type="radio" name="pay" value="UPI"> <span><b>UPI / Online Payment</b><br><small class="muted">Pay via UPI app / QR on delivery confirmation</small></span></label>
   </div>
   <div class="panel summary" id="checkoutSummary"></div>
+  <div id="checkoutErr" class="muted" style="color:var(--danger);font-weight:bold;margin:8px 0"></div>
   <button class="primary" id="placeOrderBtn" type="button" onclick="placeOrder()">PLACE ORDER</button>
 </section>
 
@@ -1177,6 +1176,8 @@ function removeItem(id) {
 }
 
 function drawCheckout() {
+  const errEl = document.getElementById('checkoutErr');
+  if (errEl) errEl.textContent = '';
   if (CUSTOMER_PROFILE) {
     const nEl = document.getElementById('name');
     const pEl = document.getElementById('phone');
@@ -1195,23 +1196,42 @@ function drawCheckout() {
     summaryHTML();
 }
 
+let isPlacingOrder = false;
 async function placeOrder() {
+  if (isPlacingOrder) return;
+  const errEl = document.getElementById('checkoutErr');
+  if (errEl) errEl.textContent = '';
+
   if (!CUSTOMER_USER) {
-    openAuthModal('login', 'Order place karne ke liye Login ya Signup karein.');
-    return;
+    const sess = await sb.auth.getSession();
+    const u = sess?.data?.session?.user || null;
+    if (u && u.app_metadata?.role !== 'admin') {
+      CUSTOMER_USER = u;
+    } else {
+      openAuthModal('login', 'Order place karne ke liye pehle Login ya Signup karein.');
+      return;
+    }
   }
+
   const rows = cartRows();
-  if (!rows.length) { alert('Your cart is empty'); return; }
-  const customer_name = document.getElementById('name').value.trim();
-  const phone = document.getElementById('phone').value.trim();
-  const address = document.getElementById('address').value.trim();
-  const city = document.getElementById('city').value.trim();
-  const pin = document.getElementById('pin').value.trim();
-  if (!customer_name || !/^[6-9]\d{9}$/.test(phone) || !address || !city || !/^\d{6}$/.test(pin)) {
-    alert('Please enter valid Full Name, 10-digit mobile number, Full Address, City and 6-digit PIN code.');
+  if (!rows.length) {
+    if (errEl) errEl.textContent = 'Your cart is empty.';
     return;
   }
-  const payment_method = document.querySelector('input[name="pay"]:checked').value;
+  const customer_name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.replace(/\D/g, '').slice(-10);
+  const address = document.getElementById('address').value.trim();
+  const city = document.getElementById('city').value.trim() || 'Purnea';
+  const pin = document.getElementById('pin').value.replace(/\D/g, '').slice(0, 6);
+
+  if (!customer_name || !/^[6-9]\d{9}$/.test(phone) || !address || !city || !/^\d{6}$/.test(pin)) {
+    const msg = 'Kripya sahi Full Name, 10-digit Mobile Number, Full Address, City aur 6-digit PIN code bharein.';
+    if (errEl) errEl.textContent = msg;
+    errEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const payment_method = document.querySelector('input[name="pay"]:checked')?.value || 'COD';
   const order_code = 'HM' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 90 + 10);
   const t = totals();
   const items = rows.map(x => ({
@@ -1224,53 +1244,72 @@ async function placeOrder() {
   }));
 
   const btn = document.getElementById('placeOrderBtn');
+  isPlacingOrder = true;
   btn.disabled = true;
   btn.textContent = 'Placing Order...';
 
-  const { error } = await sb.from('orders').insert({
-    user_id: CUSTOMER_USER.id,
-    order_code,
-    customer_name,
-    phone,
-    address,
-    city,
-    pin,
-    payment_method,
-    items,
-    subtotal: t.subtotal,
-    delivery_fee: t.delivery,
-    total: t.total,
-    status: 'Pending'
-  });
+  try {
+    const sess = await sb.auth.getSession();
+    const activeUser = sess?.data?.session?.user;
+    if (!activeUser || activeUser.app_metadata?.role === 'admin') {
+      CUSTOMER_USER = null;
+      openAuthModal('login', 'Session expire ho gayi hai, kripya dubara Login karein.');
+      return;
+    }
+    CUSTOMER_USER = activeUser;
 
-  btn.disabled = false;
-  btn.textContent = 'PLACE ORDER';
+    const { error } = await sb.from('orders').insert({
+      user_id: CUSTOMER_USER.id,
+      order_code,
+      customer_name,
+      phone,
+      address,
+      city,
+      pin,
+      payment_method,
+      items,
+      subtotal: t.subtotal,
+      delivery_fee: t.delivery,
+      total: t.total,
+      status: 'Pending'
+    });
 
-  if (error) {
-    alert('Order save error: ' + error.message);
-    return;
+    if (error) {
+      if (errEl) errEl.textContent = 'Order save error: ' + error.message;
+      return;
+    }
+
+    lastOrderCode = order_code;
+    const trkEl = document.getElementById('trackCode');
+    if (trkEl) trkEl.value = order_code;
+    const msgEl = document.getElementById('orderMsg');
+    if (msgEl) {
+      msgEl.innerHTML =
+        `Thank you, <b>${escHtml(customer_name)}</b>! Your <b>${escHtml(payment_method)}</b> order <b>${escHtml(order_code)}</b> for <b>${money(t.total)}</b> has been placed.`;
+    }
+    cart = {};
+    saveCart();
+    go('success');
+
+    // Sync profile delivery info in background without blocking checkout UI
+    const profPhone = CUSTOMER_PROFILE?.phone || CUSTOMER_USER.user_metadata?.phone || phone;
+    sb.from('customer_profiles').upsert({
+      id: CUSTOMER_USER.id,
+      full_name: customer_name,
+      phone: profPhone,
+      email: CUSTOMER_PROFILE?.email || CUSTOMER_USER.user_metadata?.contact_email || '',
+      address,
+      city,
+      pin,
+      updated_at: new Date().toISOString()
+    }).then(() => loadCustomerProfile()).catch(() => {});
+  } catch (e) {
+    if (errEl) errEl.textContent = 'Order error: ' + (e?.message || 'Network issue, please retry.');
+  } finally {
+    isPlacingOrder = false;
+    btn.disabled = false;
+    btn.textContent = 'PLACE ORDER';
   }
-
-  // Update saved profile delivery details for convenience
-  await sb.from('customer_profiles').upsert({
-    id: CUSTOMER_USER.id,
-    full_name: customer_name,
-    phone: CUSTOMER_PROFILE?.phone || phone,
-    email: CUSTOMER_PROFILE?.email || '',
-    address,
-    city,
-    pin,
-    updated_at: new Date().toISOString()
-  });
-  await loadCustomerProfile();
-
-  lastOrderCode = order_code;
-  document.getElementById('trackCode').value = order_code;
-  document.getElementById('orderMsg').innerHTML =
-    `Thank you, <b>${escHtml(customer_name)}</b>! Your <b>${escHtml(payment_method)}</b> order <b>${escHtml(order_code)}</b> for <b>${money(t.total)}</b> has been placed.`;
-  cart = {};
-  saveCart();
-  go('success');
 }
 
 function toggleCatMenu(e) {
@@ -1785,63 +1824,32 @@ async function deleteMessage(id) {
 
 let heroIdx = 0;
 let heroTimer = null;
-let heroMode = '';
-let heroCount = 3;
+const HERO_COUNT = 5;
 
-function buildHeroSlides(force) {
-  const mode = window.innerWidth <= 680 ? 'mobile' : 'desktop';
-  if (!force && mode === heroMode) { syncHeroHeight(); return; }
-  heroMode = mode;
+function buildHeroSlides() {
   const track = document.getElementById('heroTrack');
   const dotsEl = document.getElementById('heroDots');
   if (!track || !dotsEl) return;
 
-  if (mode === 'desktop') {
-    heroCount = 3;
-    track.innerHTML =
-      `<div class="hero-slide" onclick="go('offers')"><img class="hero-full" src="${A.hero}" alt="Welcome to Harda Mart" onload="syncHeroHeight()"></div>` +
-      `<div class="hero-slide hero-pair">` +
-        `<img src="./assets/banner-1.jpg" alt="Your Trusted Grocery Partner" onclick="go('offers')" onload="syncHeroHeight()">` +
-        `<img src="./assets/banner-2.jpg" alt="Fresh Groceries Better Life" onclick="openCategory('cat_fruits')" onload="syncHeroHeight()">` +
-      `</div>` +
-      `<div class="hero-slide hero-pair">` +
-        `<img src="./assets/banner-3.jpg" alt="Shop Smart, Live Better" onclick="go('bestsellers')" onload="syncHeroHeight()">` +
-        `<img src="./assets/banner-4.jpg" alt="Your Everyday Grocery Store" onclick="go('allcategories')" onload="syncHeroHeight()">` +
-      `</div>`;
-  } else {
-    heroCount = 5;
-    track.innerHTML =
-      `<div class="hero-slide" onclick="go('offers')"><img class="hero-full" src="${A.hero}" alt="Welcome to Harda Mart" onload="syncHeroHeight()"></div>` +
-      `<div class="hero-slide" onclick="go('offers')"><img class="hero-full" src="./assets/banner-1.jpg" alt="Your Trusted Grocery Partner" onload="syncHeroHeight()"></div>` +
-      `<div class="hero-slide" onclick="openCategory('cat_fruits')"><img class="hero-full" src="./assets/banner-2.jpg" alt="Fresh Groceries Better Life" onload="syncHeroHeight()"></div>` +
-      `<div class="hero-slide" onclick="go('bestsellers')"><img class="hero-full" src="./assets/banner-3.jpg" alt="Shop Smart, Live Better" onload="syncHeroHeight()"></div>` +
-      `<div class="hero-slide" onclick="go('allcategories')"><img class="hero-full" src="./assets/banner-4.jpg" alt="Your Everyday Grocery Store" onload="syncHeroHeight()"></div>`;
-  }
+  track.innerHTML =
+    `<div class="hero-slide" onclick="go('offers')"><img class="hero-full" src="${A.hero}" alt="Welcome to Harda Mart"></div>` +
+    `<div class="hero-slide" onclick="go('offers')"><img class="hero-full" src="./assets/banner-1.jpg" alt="Your Trusted Grocery Partner"></div>` +
+    `<div class="hero-slide" onclick="openCategory('cat_fruits')"><img class="hero-full" src="./assets/banner-2.jpg" alt="Fresh Groceries Better Life"></div>` +
+    `<div class="hero-slide" onclick="go('bestsellers')"><img class="hero-full" src="./assets/banner-3.jpg" alt="Shop Smart, Live Better"></div>` +
+    `<div class="hero-slide" onclick="go('allcategories')"><img class="hero-full" src="./assets/banner-4.jpg" alt="Your Everyday Grocery Store"></div>`;
 
-  dotsEl.innerHTML = Array.from({ length: heroCount }, (_, i) =>
+  dotsEl.innerHTML = Array.from({ length: HERO_COUNT }, (_, i) =>
     `<button type="button" class="hero-dot ${i === 0 ? 'active' : ''}" aria-label="Banner ${i + 1}" onclick="setHero(${i})"></button>`
   ).join('');
-  heroIdx = 0;
   setHero(0);
-}
-
-function syncHeroHeight() {
-  const track = document.getElementById('heroTrack');
-  if (!track) return;
-  const slides = track.children;
-  const active = slides[heroIdx];
-  if (active && active.offsetHeight > 40) {
-    track.style.height = active.offsetHeight + 'px';
-  }
 }
 
 function setHero(i) {
   const track = document.getElementById('heroTrack');
   if (!track) return;
-  heroIdx = ((i % heroCount) + heroCount) % heroCount;
+  heroIdx = ((i % HERO_COUNT) + HERO_COUNT) % HERO_COUNT;
   track.style.transform = `translateX(-${heroIdx * 100}%)`;
   document.querySelectorAll('#heroDots .hero-dot').forEach((d, idx) => d.classList.toggle('active', idx === heroIdx));
-  syncHeroHeight();
 }
 
 function moveHero(delta) {
@@ -1857,7 +1865,7 @@ function startHeroAuto() {
 function initHeroSlider() {
   const slider = document.getElementById('heroSlider');
   if (!slider) return;
-  buildHeroSlides(true);
+  buildHeroSlides();
   let touchX = 0;
   slider.addEventListener('mouseenter', () => clearInterval(heroTimer));
   slider.addEventListener('mouseleave', startHeroAuto);
@@ -1867,7 +1875,6 @@ function initHeroSlider() {
     if (Math.abs(dx) > 40) setHero(heroIdx + (dx < 0 ? 1 : -1));
     startHeroAuto();
   }, { passive: true });
-  window.addEventListener('resize', () => buildHeroSlides(false));
   startHeroAuto();
 }
 
