@@ -593,50 +593,19 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
 <div class="modalbg" id="authModal" onclick="if(event.target===this)closeAuthModal()">
   <div class="modalbox">
     <button type="button" class="modalclose" aria-label="Close" onclick="closeAuthModal()">×</button>
-    <h2 style="margin:0 0 4px;font-size:21px;color:var(--dark)">Harda Mart Account</h2>
-    <p id="authReasonMsg" class="muted" style="margin:0">Shopping aur order track karne ke liye Login ya Signup karein.</p>
-    <div class="authtabs">
-      <button type="button" class="authtab active" id="tabBtnLogin" onclick="switchAuthTab('login')">Login</button>
-      <button type="button" class="authtab" id="tabBtnSignup" onclick="switchAuthTab('signup')">New Signup</button>
-    </div>
+    <h2 style="margin:0 0 6px;font-size:22px;color:var(--dark)">Login / Signup</h2>
+    <p id="authReasonMsg" class="muted" style="margin:0 0 14px">Add to Cart aur Order karne ke liye apna Naam aur Mobile Number daalein.</p>
 
-    <div id="authLoginForm">
-      <div class="field" style="margin-bottom:10px">
-        <label>Mobile Number (10-digit) *</label>
-        <input id="custLoginPhone" inputmode="numeric" maxlength="10" placeholder="Enter your 10-digit mobile number">
-      </div>
-      <div class="field" style="margin-bottom:10px">
-        <label>Password *</label>
-        <input id="custLoginPass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')customerLogin()">
-      </div>
-      <div id="custLoginErr" class="muted" style="color:var(--danger);margin-bottom:6px"></div>
-      <button type="button" class="primary" id="custLoginBtn" onclick="customerLogin()">Login &amp; Continue</button>
+    <div class="field" style="margin-bottom:12px">
+      <label>Full Name *</label>
+      <input id="custAuthName" placeholder="Enter your full name" autocomplete="name">
     </div>
-
-    <div id="authSignupForm" class="hidden">
-      <div class="field" style="margin-bottom:10px">
-        <label>Full Name *</label>
-        <input id="custSignName" placeholder="Your full name">
-      </div>
-      <div class="field" style="margin-bottom:10px">
-        <label>Mobile Number (10-digit) *</label>
-        <input id="custSignPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
-      </div>
-      <div class="field" style="margin-bottom:10px">
-        <label>Email (Optional)</label>
-        <input id="custSignEmail" type="email" placeholder="you@example.com">
-      </div>
-      <div class="field" style="margin-bottom:10px">
-        <label>Delivery Address (Optional)</label>
-        <input id="custSignAddr" placeholder="House no., street, area, Purnea">
-      </div>
-      <div class="field" style="margin-bottom:10px">
-        <label>Create Password (min 6 chars) *</label>
-        <input id="custSignPass" type="password" placeholder="Create a password" onkeydown="if(event.key==='Enter')customerSignup()">
-      </div>
-      <div id="custSignErr" class="muted" style="color:var(--danger);margin-bottom:6px"></div>
-      <button type="button" class="primary" id="custSignBtn" onclick="customerSignup()">Create Account &amp; Continue</button>
+    <div class="field" style="margin-bottom:12px">
+      <label>Mobile Number (10-digit) *</label>
+      <input id="custAuthPhone" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number" autocomplete="tel" onkeydown="if(event.key==='Enter')customerQuickAuth()">
     </div>
+    <div id="custAuthErr" class="muted" style="color:var(--danger);font-weight:bold;margin-bottom:8px"></div>
+    <button type="button" class="primary" id="custAuthBtn" onclick="customerQuickAuth()">Login / Signup &amp; Continue →</button>
   </div>
 </div>
 
@@ -736,23 +705,15 @@ document.addEventListener('click', (e) => {
   }
 });
 
-function openAuthModal(tab = 'login', reason = '') {
-  switchAuthTab(tab);
-  document.getElementById('authReasonMsg').textContent = reason || 'Shopping aur order track karne ke liye Login ya Signup karein.';
-  document.getElementById('custLoginErr').textContent = '';
-  document.getElementById('custSignErr').textContent = '';
+function openAuthModal(_tab = 'login', reason = '') {
+  document.getElementById('authReasonMsg').textContent = reason || 'Add to Cart aur Order karne ke liye apna Naam aur Mobile Number daalein.';
+  document.getElementById('custAuthErr').textContent = '';
   document.getElementById('authModal').classList.add('show');
+  setTimeout(() => document.getElementById('custAuthName')?.focus(), 50);
 }
 
 function closeAuthModal() {
   document.getElementById('authModal').classList.remove('show');
-}
-
-function switchAuthTab(tab) {
-  document.getElementById('tabBtnLogin').classList.toggle('active', tab === 'login');
-  document.getElementById('tabBtnSignup').classList.toggle('active', tab === 'signup');
-  document.getElementById('authLoginForm').classList.toggle('hidden', tab !== 'login');
-  document.getElementById('authSignupForm').classList.toggle('hidden', tab !== 'signup');
 }
 
 async function loadCustomerProfile() {
@@ -795,78 +756,65 @@ async function finishPendingCartAction() {
   }
 }
 
-async function customerLogin() {
-  const phone = document.getElementById('custLoginPhone').value.trim();
-  const password = document.getElementById('custLoginPass').value;
-  const errEl = document.getElementById('custLoginErr');
+async function customerQuickAuth() {
+  const full_name = document.getElementById('custAuthName').value.trim();
+  const phone = document.getElementById('custAuthPhone').value.replace(/\D/g, '').slice(-10);
+  const errEl = document.getElementById('custAuthErr');
   errEl.textContent = '';
-  if (!/^[6-9]\d{9}$/.test(phone) || !password) {
-    errEl.textContent = 'Sahi 10-digit Mobile Number aur Password bharein.';
+  if (!full_name || !/^[6-9]\d{9}$/.test(phone)) {
+    errEl.textContent = 'Kripya apna sahi Full Name aur 10-digit Mobile Number bharein.';
     return;
   }
-  const btn = document.getElementById('custLoginBtn');
-  btn.disabled = true; btn.textContent = 'Logging in...';
-  const { data, error } = await sb.auth.signInWithPassword({ email: phoneToEmail(phone), password });
-  btn.disabled = false; btn.textContent = 'Login & Continue';
-  if (error) { errEl.textContent = error.message; return; }
-  CUSTOMER_USER = data.user;
-  await loadCustomerProfile();
-  closeAuthModal();
-  showToast('Welcome back, ' + (CUSTOMER_PROFILE?.full_name || phone) + '!');
-  await finishPendingCartAction();
-}
 
-async function customerSignup() {
-  const full_name = document.getElementById('custSignName').value.trim();
-  const phone = document.getElementById('custSignPhone').value.trim();
-  const email = document.getElementById('custSignEmail').value.trim();
-  const address = document.getElementById('custSignAddr').value.trim();
-  const password = document.getElementById('custSignPass').value;
-  const errEl = document.getElementById('custSignErr');
-  errEl.textContent = '';
-  if (!full_name || !/^[6-9]\d{9}$/.test(phone) || password.length < 6) {
-    errEl.textContent = 'Full Name, 10-digit Mobile Number aur kam se kam 6 characters ka Password bharein.';
-    return;
-  }
-  const btn = document.getElementById('custSignBtn');
-  btn.disabled = true; btn.textContent = 'Creating Account...';
-  const { data, error } = await sb.auth.signUp({
-    email: phoneToEmail(phone),
-    password,
-    options: { data: { full_name, phone, contact_email: email } }
-  });
-  if (error) {
-    btn.disabled = false; btn.textContent = 'Create Account & Continue';
-    errEl.textContent = error.message;
-    return;
-  }
-  if (!data.session) {
-    const loginAttempt = await sb.auth.signInWithPassword({ email: phoneToEmail(phone), password });
-    if (loginAttempt.error) {
-      btn.disabled = false; btn.textContent = 'Create Account & Continue';
-      errEl.textContent = loginAttempt.error.message;
+  const btn = document.getElementById('custAuthBtn');
+  btn.disabled = true;
+  btn.textContent = 'Logging in...';
+
+  try {
+    const res = await fetch(SUPABASE_URL + '/functions/v1/customer-auth', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ full_name, phone })
+    });
+    const out = await res.json();
+    if (!res.ok || !out?.session?.access_token) {
+      errEl.textContent = out?.error || 'Login nahi ho paya, dubara try karein.';
       return;
     }
-    CUSTOMER_USER = loginAttempt.data.user;
-  } else {
-    CUSTOMER_USER = data.user;
+
+    const { data: sessData, error: sessErr } = await sb.auth.setSession({
+      access_token: out.session.access_token,
+      refresh_token: out.session.refresh_token
+    });
+    if (sessErr) {
+      errEl.textContent = sessErr.message;
+      return;
+    }
+
+    CUSTOMER_USER = sessData?.user || out.user;
+    CUSTOMER_PROFILE = out.profile || {
+      id: CUSTOMER_USER.id,
+      full_name,
+      phone,
+      email: '',
+      address: '',
+      city: 'Purnea',
+      pin: ''
+    };
+    await loadCustomerProfile();
+    closeAuthModal();
+    showToast('Welcome, ' + (CUSTOMER_PROFILE?.full_name || full_name) + '!');
+    await finishPendingCartAction();
+  } catch (e) {
+    errEl.textContent = e?.message || 'Network error, please retry.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Login / Signup & Continue →';
   }
-
-  await sb.from('customer_profiles').upsert({
-    id: CUSTOMER_USER.id,
-    full_name,
-    phone,
-    email,
-    address,
-    city: 'Purnea',
-    pin: ''
-  });
-
-  btn.disabled = false; btn.textContent = 'Create Account & Continue';
-  await loadCustomerProfile();
-  closeAuthModal();
-  showToast('Account created! Welcome, ' + full_name);
-  await finishPendingCartAction();
 }
 
 async function customerLogout() {
