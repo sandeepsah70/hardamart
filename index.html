@@ -40,8 +40,25 @@ nav{border-top:1px solid #f0f0f0;border-bottom:1px solid #e9e9e9;position:relati
 .catmenu-item b{display:block;font-size:13px;color:var(--ink)}
 .catmenu-item span{font-size:11px;color:var(--muted)}
 main{max-width:1200px;margin:auto;padding:0 18px}
-.hero{margin:0 -18px}
-.hero img{width:100%;display:block}
+.hero{margin:0 -18px;position:relative;overflow:hidden}
+.hero-track{display:flex;transition:transform .55s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.hero-slide{min-width:100%;flex-shrink:0;cursor:pointer}
+.hero-slide img{width:100%;aspect-ratio:1200/390;object-fit:cover;display:block}
+.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.38);color:#fff;border:0;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:5;transition:background .15s}
+.hero-arrow:hover{background:rgba(0,0,0,.65)}
+.hero-prev{left:12px}
+.hero-next{right:12px}
+.hero-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5}
+.hero-dot{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.45);transition:transform .2s,background .2s}
+.hero-dot.active{background:#8eea38;transform:scale(1.25)}
+.cart-popup{position:fixed;bottom:20px;right:20px;background:#fff;border:2px solid var(--green);border-radius:14px;padding:13px 15px;box-shadow:0 14px 36px rgba(0,0,0,.22);z-index:120;display:none;max-width:370px;width:calc(100% - 28px);animation:popIn .22s ease}
+.cart-popup.show{display:flex;align-items:center;gap:12px;justify-content:space-between}
+@keyframes popIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.cart-popup-info b{display:block;font-size:13px;color:var(--dark);margin-bottom:2px}
+.cart-popup-info span{font-size:12px;color:var(--muted);display:block}
+.cart-popup-btn{background:var(--green);color:#fff;border:0;border-radius:10px;padding:10px 13px;font-weight:bold;font-size:12px;white-space:nowrap;flex-shrink:0}
+.cart-popup-btn:hover{background:var(--dark)}
+.cart-popup-close{background:none;border:0;color:#888;font-size:18px;padding:0 4px;line-height:1}
 .sectionhead{display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px;gap:10px;flex-wrap:wrap}
 .sectionhead h2{font-size:23px;margin:0;border-left:4px solid var(--green);padding-left:9px}
 .sectionhead a{color:var(--green);font-size:13px;font-weight:bold;cursor:pointer;text-decoration:none}
@@ -207,7 +224,6 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
       <button type="button" onclick="document.getElementById('searchInput').focus()" aria-label="Search">⌕</button>
     </div>
     <div class="headactions">
-      <button class="adminpill" type="button" onclick="go('admin')">⚙ Admin</button>
       <button class="cartpill" type="button" onclick="go('cart')">🛒 My Cart <span id="cartCount">0</span></button>
     </div>
   </header>
@@ -233,7 +249,22 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
     </div>
   </nav>
   <main id="home">
-    <div class="hero"><img id="hero" alt="Welcome to Harda Mart"></div>
+    <div class="hero" id="heroSlider">
+      <div class="hero-track" id="heroTrack">
+        <div class="hero-slide" onclick="go('allcategories')"><img id="hero" alt="Welcome to Harda Mart"></div>
+        <div class="hero-slide" onclick="openCategory('cat_fruits')"><img src="./assets/hero-2.jpg" alt="Fresh Fruits & Vegetables"></div>
+        <div class="hero-slide" onclick="openCategory('cat_staples')"><img src="./assets/hero-3.jpg" alt="Staples & Kitchen Mega Saver"></div>
+        <div class="hero-slide" onclick="go('offers')"><img src="./assets/hero-4.jpg" alt="Express Delivery at Harda Mart"></div>
+      </div>
+      <button type="button" class="hero-arrow hero-prev" aria-label="Previous banner" onclick="moveHero(-1)">‹</button>
+      <button type="button" class="hero-arrow hero-next" aria-label="Next banner" onclick="moveHero(1)">›</button>
+      <div class="hero-dots" id="heroDots">
+        <button type="button" class="hero-dot active" aria-label="Banner 1" onclick="setHero(0)"></button>
+        <button type="button" class="hero-dot" aria-label="Banner 2" onclick="setHero(1)"></button>
+        <button type="button" class="hero-dot" aria-label="Banner 3" onclick="setHero(2)"></button>
+        <button type="button" class="hero-dot" aria-label="Banner 4" onclick="setHero(3)"></button>
+      </div>
+    </div>
     <div class="sectionhead" id="categories">
       <h2>Shop by Category</h2>
       <a onclick="go('allcategories')">View All Categories →</a>
@@ -491,7 +522,6 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
       <a onclick="go('allcategories')">All Categories</a>
       <a onclick="go('about')">About Us</a>
       <a onclick="go('contact')">Contact Us</a>
-      <a onclick="go('admin')">Admin Panel</a>
     </div>
     <div>
       <h4>Customer Support</h4>
@@ -517,6 +547,14 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
 </footer>
 
 <div class="toast" id="toast"></div>
+<div class="cart-popup" id="cartPopup" role="status" aria-live="polite">
+  <div class="cart-popup-info">
+    <b id="cartPopTitle">✓ Added to Cart</b>
+    <span id="cartPopSub">1 item • ₹0</span>
+  </div>
+  <button type="button" class="cart-popup-btn" id="cartPopBtn" onclick="hideCartPopup();go('cart')">🛒 My Cart →</button>
+  <button type="button" class="cart-popup-close" aria-label="Close" onclick="hideCartPopup()">×</button>
+</div>
 
 <script>
 const SUPABASE_URL = 'https://btoskdhciwbmmdmslmqx.supabase.co';
@@ -624,7 +662,7 @@ function productCardHTML(p) {
         ${p.mrp && Number(p.mrp) > Number(p.price) ? `<span class="old">₹${Number(p.mrp)}</span>` : ''}
         ${p.discount_label ? `<span class="off">${escHtml(p.discount_label)}</span>` : ''}
       </div>
-      <button type="button" class="add" ${out ? 'disabled' : ''} onclick="addToCart(${Number(p.id)})">${out ? 'Out of Stock' : '🛒 Add to Cart'}</button>
+      <button type="button" class="add" ${out ? 'disabled' : ''} onclick="addToCart(${Number(p.id)}, this)">${out ? 'Out of Stock' : '🛒 Add to Cart'}</button>
     </div>
   </article>`;
 }
@@ -645,12 +683,33 @@ function updateCount() {
   document.getElementById('cartCount').textContent = countCart();
 }
 
-function addToCart(productId) {
+function addToCart(productId, btnEl) {
   const id = String(productId);
   cart[id] = (cart[id] || 0) + 1;
   saveCart();
-  showToast('Added to cart — opening cart & checkout');
-  go('cart');
+  const prod = PRODUCTS.find(x => String(x.id) === id);
+  if (btnEl) {
+    const orig = btnEl.innerHTML;
+    btnEl.textContent = '✓ Added';
+    setTimeout(() => { btnEl.innerHTML = orig; }, 900);
+  }
+  showCartPopup(prod ? prod.name : 'Product');
+}
+
+function showCartPopup(prodName) {
+  const pop = document.getElementById('cartPopup');
+  const t = totals();
+  const c = countCart();
+  document.getElementById('cartPopTitle').textContent = '✓ Added: ' + prodName;
+  document.getElementById('cartPopSub').textContent = c + (c === 1 ? ' item' : ' items') + ' in cart • ' + money(t.total);
+  document.getElementById('cartPopBtn').textContent = '🛒 My Cart (' + c + ') →';
+  pop.classList.add('show');
+  clearTimeout(window.__cartPopTimer);
+  window.__cartPopTimer = setTimeout(hideCartPopup, 5000);
+}
+
+function hideCartPopup() {
+  document.getElementById('cartPopup')?.classList.remove('show');
 }
 
 function cartRows() {
@@ -812,11 +871,9 @@ function renderCategoriesUI() {
   PRODUCTS.forEach(p => { countByCat[p.category_slug] = (countByCat[p.category_slug] || 0) + 1; });
 
   document.getElementById('catGrid').innerHTML = CATEGORIES.map(c => {
-    const cnt = countByCat[c.slug] || 0;
     return `<div class="cat" onclick="openCategory('${escHtml(c.slug)}')">
       <img src="${A[c.image_key] || A.cat_fruits}" alt="${escHtml(c.name)}">
       <b>${escHtml(c.name)}</b>
-      <small>${cnt} Products</small>
     </div>`;
   }).join('');
 
@@ -1014,7 +1071,7 @@ function go(page, push = true) {
     returns: () => { document.getElementById('returnsPage').classList.add('active'); renderContactBlock('returnsContact', 'returns'); },
     terms: () => { document.getElementById('termsPage').classList.add('active'); renderContactBlock('termsContact', 'terms'); },
     privacy: () => { document.getElementById('privacyPage').classList.add('active'); renderContactBlock('privacyContact', 'privacy'); },
-    admin: () => { document.getElementById('adminPage').classList.add('active'); initAdminView(); }
+    admin: () => { location.href = './admin/'; }
   };
   if (page !== 'home' && map[page]) map[page]();
   if (push) {
@@ -1300,10 +1357,43 @@ async function deleteMessage(id) {
   await loadAdminData();
 }
 
+let heroIdx = 0;
+let heroTimer = null;
+function setHero(i) {
+  const track = document.getElementById('heroTrack');
+  if (!track) return;
+  heroIdx = ((i % 4) + 4) % 4;
+  track.style.transform = `translateX(-${heroIdx * 100}%)`;
+  document.querySelectorAll('#heroDots .hero-dot').forEach((d, idx) => d.classList.toggle('active', idx === heroIdx));
+}
+function moveHero(delta) {
+  setHero(heroIdx + delta);
+  startHeroAuto();
+}
+function startHeroAuto() {
+  clearInterval(heroTimer);
+  heroTimer = setInterval(() => setHero(heroIdx + 1), 3500);
+}
+function initHeroSlider() {
+  const slider = document.getElementById('heroSlider');
+  if (!slider) return;
+  let touchX = 0;
+  slider.addEventListener('mouseenter', () => clearInterval(heroTimer));
+  slider.addEventListener('mouseleave', startHeroAuto);
+  slider.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; clearInterval(heroTimer); }, { passive: true });
+  slider.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 40) setHero(heroIdx + (dx < 0 ? 1 : -1));
+    startHeroAuto();
+  }, { passive: true });
+  startHeroAuto();
+}
+
 async function init() {
   document.getElementById('logo').src = A.logo;
   document.getElementById('footLogo').src = A.footLogo;
   ['hero', 'promo1', 'promo2'].forEach(x => { document.getElementById(x).src = A[x]; });
+  initHeroSlider();
   renderCategoriesUI();
   populateAdminSelects();
   updateCount();
