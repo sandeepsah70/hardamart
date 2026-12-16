@@ -40,17 +40,8 @@ nav{border-top:1px solid #f0f0f0;border-bottom:1px solid #e9e9e9;position:relati
 .catmenu-item b{display:block;font-size:13px;color:var(--ink)}
 .catmenu-item span{font-size:11px;color:var(--muted)}
 main{max-width:1200px;margin:auto;padding:0 18px}
-.hero{margin:0 -18px;position:relative;overflow:hidden}
-.hero-track{display:flex;transition:transform .55s cubic-bezier(.22,.61,.36,1);will-change:transform}
-.hero-slide{min-width:100%;flex-shrink:0;cursor:pointer}
-.hero-slide img{width:100%;aspect-ratio:1200/390;object-fit:cover;display:block}
-.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.38);color:#fff;border:0;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:5;transition:background .15s}
-.hero-arrow:hover{background:rgba(0,0,0,.65)}
-.hero-prev{left:12px}
-.hero-next{right:12px}
-.hero-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5}
-.hero-dot{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.45);transition:transform .2s,background .2s}
-.hero-dot.active{background:#8eea38;transform:scale(1.25)}
+.hero{margin:0 -18px}
+.hero img{width:100%;display:block}
 .cart-popup{position:fixed;bottom:20px;right:20px;background:#fff;border:2px solid var(--green);border-radius:14px;padding:13px 15px;box-shadow:0 14px 36px rgba(0,0,0,.22);z-index:120;display:none;max-width:370px;width:calc(100% - 28px);animation:popIn .22s ease}
 .cart-popup.show{display:flex;align-items:center;gap:12px;justify-content:space-between}
 @keyframes popIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
@@ -249,22 +240,7 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
     </div>
   </nav>
   <main id="home">
-    <div class="hero" id="heroSlider">
-      <div class="hero-track" id="heroTrack">
-        <div class="hero-slide" onclick="go('allcategories')"><img id="hero" alt="Welcome to Harda Mart"></div>
-        <div class="hero-slide" onclick="openCategory('cat_fruits')"><img src="./assets/hero-2.jpg" alt="Fresh Fruits & Vegetables"></div>
-        <div class="hero-slide" onclick="openCategory('cat_staples')"><img src="./assets/hero-3.jpg" alt="Staples & Kitchen Mega Saver"></div>
-        <div class="hero-slide" onclick="go('offers')"><img src="./assets/hero-4.jpg" alt="Express Delivery at Harda Mart"></div>
-      </div>
-      <button type="button" class="hero-arrow hero-prev" aria-label="Previous banner" onclick="moveHero(-1)">‹</button>
-      <button type="button" class="hero-arrow hero-next" aria-label="Next banner" onclick="moveHero(1)">›</button>
-      <div class="hero-dots" id="heroDots">
-        <button type="button" class="hero-dot active" aria-label="Banner 1" onclick="setHero(0)"></button>
-        <button type="button" class="hero-dot" aria-label="Banner 2" onclick="setHero(1)"></button>
-        <button type="button" class="hero-dot" aria-label="Banner 3" onclick="setHero(2)"></button>
-        <button type="button" class="hero-dot" aria-label="Banner 4" onclick="setHero(3)"></button>
-      </div>
-    </div>
+    <div class="hero"><img id="hero" alt="Welcome to Harda Mart"></div>
     <div class="sectionhead" id="categories">
       <h2>Shop by Category</h2>
       <a onclick="go('allcategories')">View All Categories →</a>
@@ -1357,43 +1333,10 @@ async function deleteMessage(id) {
   await loadAdminData();
 }
 
-let heroIdx = 0;
-let heroTimer = null;
-function setHero(i) {
-  const track = document.getElementById('heroTrack');
-  if (!track) return;
-  heroIdx = ((i % 4) + 4) % 4;
-  track.style.transform = `translateX(-${heroIdx * 100}%)`;
-  document.querySelectorAll('#heroDots .hero-dot').forEach((d, idx) => d.classList.toggle('active', idx === heroIdx));
-}
-function moveHero(delta) {
-  setHero(heroIdx + delta);
-  startHeroAuto();
-}
-function startHeroAuto() {
-  clearInterval(heroTimer);
-  heroTimer = setInterval(() => setHero(heroIdx + 1), 3500);
-}
-function initHeroSlider() {
-  const slider = document.getElementById('heroSlider');
-  if (!slider) return;
-  let touchX = 0;
-  slider.addEventListener('mouseenter', () => clearInterval(heroTimer));
-  slider.addEventListener('mouseleave', startHeroAuto);
-  slider.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; clearInterval(heroTimer); }, { passive: true });
-  slider.addEventListener('touchend', e => {
-    const dx = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 40) setHero(heroIdx + (dx < 0 ? 1 : -1));
-    startHeroAuto();
-  }, { passive: true });
-  startHeroAuto();
-}
-
 async function init() {
   document.getElementById('logo').src = A.logo;
   document.getElementById('footLogo').src = A.footLogo;
   ['hero', 'promo1', 'promo2'].forEach(x => { document.getElementById(x).src = A[x]; });
-  initHeroSlider();
   renderCategoriesUI();
   populateAdminSelects();
   updateCount();
