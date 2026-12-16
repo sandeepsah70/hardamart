@@ -17,11 +17,21 @@ button{cursor:pointer}
 .search{height:44px;display:flex;align-items:center;flex:1;background:#f4f5f4;border-radius:28px;padding:0 18px;gap:10px}
 .search input{border:0;outline:0;background:transparent;width:100%;font-size:13px}
 .search button{border:0;background:none;font-size:20px;color:#444}
-.headactions{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.cartpill{border:1px solid var(--green);color:var(--green);background:#fff;border-radius:28px;padding:10px 16px;font-weight:bold;white-space:nowrap;font-size:14px}
+.headactions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.cartpill{border:1px solid var(--green);color:var(--green);background:#fff;border-radius:28px;padding:10px 15px;font-weight:bold;white-space:nowrap;font-size:13px}
 .cartpill:hover{background:#f2faf0}
-.adminpill{border:1px solid #d6ded5;color:#2c352c;background:#f8faf7;border-radius:28px;padding:10px 14px;font-weight:bold;white-space:nowrap;font-size:13px}
-.adminpill:hover{border-color:var(--green);color:var(--green)}
+.userpill{border:1px solid #cfe6c9;color:#114e17;background:#f1faee;border-radius:28px;padding:10px 14px;font-weight:bold;white-space:nowrap;font-size:13px}
+.userpill:hover{border-color:var(--green);background:#e3f5dd}
+.modalbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:14px}
+.modalbg.show{display:flex}
+.modalbox{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.28);position:relative;max-height:92vh;overflow:auto}
+.modalclose{position:absolute;top:12px;right:14px;background:#f4f5f4;border:0;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1}
+.authtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 14px}
+.authtab{border:1px solid var(--line);background:#f7faf6;padding:10px;border-radius:10px;font-weight:bold;font-size:13px}
+.authtab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.profile-banner{background:linear-gradient(135deg,#0c5b14,#168b20);color:#fff;border-radius:14px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.profile-banner h2{margin:0 0 4px;font-size:21px}
+.profile-banner p{margin:0;opacity:.92;font-size:13px}
 nav{border-top:1px solid #f0f0f0;border-bottom:1px solid #e9e9e9;position:relative;background:#fff;z-index:30}
 .navinner{max-width:1200px;margin:auto;display:flex;align-items:center;gap:24px;padding:0 18px;height:48px}
 .navinner a{font-size:13px;font-weight:bold;text-decoration:none;color:#111;cursor:pointer;white-space:nowrap}
@@ -40,8 +50,17 @@ nav{border-top:1px solid #f0f0f0;border-bottom:1px solid #e9e9e9;position:relati
 .catmenu-item b{display:block;font-size:13px;color:var(--ink)}
 .catmenu-item span{font-size:11px;color:var(--muted)}
 main{max-width:1200px;margin:auto;padding:0 18px}
-.hero{margin:0 -18px}
-.hero img{width:100%;display:block}
+.hero{margin:0 -18px;position:relative;overflow:hidden}
+.hero-track{display:flex;transition:transform .55s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.hero-slide{min-width:100%;flex-shrink:0;cursor:pointer}
+.hero-slide img{width:100%;height:auto;aspect-ratio:1024/321;display:block}
+.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.38);color:#fff;border:0;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:5;transition:background .15s}
+.hero-arrow:hover{background:rgba(0,0,0,.65)}
+.hero-prev{left:10px}
+.hero-next{right:10px}
+.hero-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:5}
+.hero-dot{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.45);transition:transform .2s,background .2s}
+.hero-dot.active{background:#8eea38;transform:scale(1.25)}
 .cart-popup{position:fixed;bottom:20px;right:20px;background:#fff;border:2px solid var(--green);border-radius:14px;padding:13px 15px;box-shadow:0 14px 36px rgba(0,0,0,.22);z-index:120;display:none;max-width:370px;width:calc(100% - 28px);animation:popIn .22s ease}
 .cart-popup.show{display:flex;align-items:center;gap:12px;justify-content:space-between}
 @keyframes popIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
@@ -54,10 +73,10 @@ main{max-width:1200px;margin:auto;padding:0 18px}
 .sectionhead h2{font-size:23px;margin:0;border-left:4px solid var(--green);padding-left:9px}
 .sectionhead a{color:var(--green);font-size:13px;font-weight:bold;cursor:pointer;text-decoration:none}
 .categories{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
-.cat{border:1px solid transparent;border-radius:13px;background:#f7f8f7;overflow:hidden;text-align:center;padding:7px 5px 10px;min-width:0;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
-.cat:hover{border-color:var(--green);background:#eef9ea;transform:translateY(-2px)}
-.cat img{width:100%;height:92px;object-fit:contain}
-.cat b{font-size:12px;line-height:1.2;display:block;color:var(--ink)}
+.cat{border:1.5px solid #9bd887;border-radius:13px;background:linear-gradient(180deg,#e9f8e2 0%,#d1efc3 100%);overflow:hidden;text-align:center;padding:7px 5px 10px;min-width:0;cursor:pointer;transition:transform .15s,border-color .15s,background .15s,box-shadow .15s}
+.cat:hover{border-color:var(--green);background:linear-gradient(180deg,#dcf4d0 0%,#bde7aa 100%);transform:translateY(-2px);box-shadow:0 6px 15px rgba(22,139,32,.14)}
+.cat img{width:100%;height:92px;object-fit:contain;mix-blend-mode:multiply}
+.cat b{font-size:12px;line-height:1.2;display:block;color:#084e0f}
 .cat small{display:block;font-size:10px;color:var(--green);margin-top:4px;font-weight:bold}
 .benefits{display:grid;grid-template-columns:repeat(4,1fr);background:#eaf7e3;border-radius:14px;margin:20px 0;padding:17px 10px}
 .benefit{display:flex;justify-content:center;align-items:center;gap:12px;font-size:13px;font-weight:bold;border-right:1px solid #c7d8c0}
@@ -171,8 +190,11 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
   .brand{min-width:0;flex:1}
   .brand img{width:170px}
   .search{order:3;flex-basis:100%;height:39px}
-  .headactions{gap:6px}
-  .cartpill,.adminpill{padding:8px 10px;font-size:12px}
+  .headactions{gap:5px}
+  .cartpill,.userpill{padding:7px 10px;font-size:11px}
+  .hero-arrow{width:26px;height:26px;font-size:16px}
+  .hero-dots{bottom:5px;gap:5px}
+  .hero-dot{width:7px;height:7px}
   .navinner{height:45px;padding:0 10px;gap:14px}
   .navinner a{font-size:12px}
   .allcat{padding:8px 12px;font-size:12px}
@@ -215,6 +237,8 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
       <button type="button" onclick="document.getElementById('searchInput').focus()" aria-label="Search">⌕</button>
     </div>
     <div class="headactions">
+      <button class="userpill" id="authHeaderBtn" type="button" onclick="onAuthBtnClick()">👤 Login / Signup</button>
+      <button class="userpill hidden" id="ordersHeaderBtn" type="button" onclick="go('orders')">📦 My Orders</button>
       <button class="cartpill" type="button" onclick="go('cart')">🛒 My Cart <span id="cartCount">0</span></button>
     </div>
   </header>
@@ -240,7 +264,22 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
     </div>
   </nav>
   <main id="home">
-    <div class="hero"><img id="hero" alt="Welcome to Harda Mart"></div>
+    <div class="hero" id="heroSlider">
+      <div class="hero-track" id="heroTrack">
+        <div class="hero-slide" onclick="go('allcategories')"><img id="hero" alt="Welcome to Harda Mart"></div>
+        <div class="hero-slide" onclick="openCategory('cat_fruits')"><img src="./assets/hero-2.jpg" alt="Fresh Fruits & Vegetables"></div>
+        <div class="hero-slide" onclick="openCategory('cat_staples')"><img src="./assets/hero-3.jpg" alt="Staples & Kitchen Mega Saver"></div>
+        <div class="hero-slide" onclick="go('offers')"><img src="./assets/hero-4.jpg" alt="Express Delivery at Harda Mart"></div>
+      </div>
+      <button type="button" class="hero-arrow hero-prev" aria-label="Previous banner" onclick="moveHero(-1)">‹</button>
+      <button type="button" class="hero-arrow hero-next" aria-label="Next banner" onclick="moveHero(1)">›</button>
+      <div class="hero-dots" id="heroDots">
+        <button type="button" class="hero-dot active" aria-label="Banner 1" onclick="setHero(0)"></button>
+        <button type="button" class="hero-dot" aria-label="Banner 2" onclick="setHero(1)"></button>
+        <button type="button" class="hero-dot" aria-label="Banner 3" onclick="setHero(2)"></button>
+        <button type="button" class="hero-dot" aria-label="Banner 4" onclick="setHero(3)"></button>
+      </div>
+    </div>
     <div class="sectionhead" id="categories">
       <h2>Shop by Category</h2>
       <a onclick="go('allcategories')">View All Categories →</a>
@@ -312,6 +351,20 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
   <button class="primary" id="placeOrderBtn" type="button" onclick="placeOrder()">PLACE ORDER</button>
 </section>
 
+<section class="page" id="profilePage">
+  <button class="back" onclick="go('home')">← Back to Home</button>
+  <h1>My Profile</h1>
+  <div id="profileContent"></div>
+  <div id="profileContact"></div>
+</section>
+
+<section class="page" id="ordersPage">
+  <button class="back" onclick="go('home')">← Back to Home</button>
+  <h1>My Orders</h1>
+  <div id="myOrdersContent"></div>
+  <div id="ordersContact"></div>
+</section>
+
 <section class="page" id="successPage">
   <div class="panel success">
     <div class="tick">✓</div>
@@ -319,7 +372,7 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
     <p id="orderMsg">Thank you for shopping with Harda Mart.</p>
     <p class="muted">Aapke order ki sabhi details Harda Mart Admin Panel me save ho gayi hain.</p>
     <div style="max-width:340px;margin:16px auto 0;display:flex;gap:10px;flex-direction:column">
-      <button class="primary" type="button" onclick="go('track')">Track Your Order</button>
+      <button class="primary" type="button" onclick="go('orders')">View My Orders</button>
       <button class="btn-outline" type="button" onclick="go('home')">Continue Shopping</button>
     </div>
   </div>
@@ -498,6 +551,8 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
       <a onclick="go('allcategories')">All Categories</a>
       <a onclick="go('about')">About Us</a>
       <a onclick="go('contact')">Contact Us</a>
+      <a onclick="go('orders')">My Orders</a>
+      <a onclick="go('profile')">My Profile</a>
     </div>
     <div>
       <h4>Customer Support</h4>
@@ -521,6 +576,56 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
     <span>Made with ❤️ in India 🇮🇳</span>
   </div>
 </footer>
+
+<div class="modalbg" id="authModal" onclick="if(event.target===this)closeAuthModal()">
+  <div class="modalbox">
+    <button type="button" class="modalclose" aria-label="Close" onclick="closeAuthModal()">×</button>
+    <h2 style="margin:0 0 4px;font-size:21px;color:var(--dark)">Harda Mart Account</h2>
+    <p id="authReasonMsg" class="muted" style="margin:0">Shopping aur order track karne ke liye Login ya Signup karein.</p>
+    <div class="authtabs">
+      <button type="button" class="authtab active" id="tabBtnLogin" onclick="switchAuthTab('login')">Login</button>
+      <button type="button" class="authtab" id="tabBtnSignup" onclick="switchAuthTab('signup')">New Signup</button>
+    </div>
+
+    <div id="authLoginForm">
+      <div class="field" style="margin-bottom:10px">
+        <label>Mobile Number (10-digit) *</label>
+        <input id="custLoginPhone" inputmode="numeric" maxlength="10" placeholder="Enter your 10-digit mobile number">
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>Password *</label>
+        <input id="custLoginPass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')customerLogin()">
+      </div>
+      <div id="custLoginErr" class="muted" style="color:var(--danger);margin-bottom:6px"></div>
+      <button type="button" class="primary" id="custLoginBtn" onclick="customerLogin()">Login &amp; Continue</button>
+    </div>
+
+    <div id="authSignupForm" class="hidden">
+      <div class="field" style="margin-bottom:10px">
+        <label>Full Name *</label>
+        <input id="custSignName" placeholder="Your full name">
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>Mobile Number (10-digit) *</label>
+        <input id="custSignPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>Email (Optional)</label>
+        <input id="custSignEmail" type="email" placeholder="you@example.com">
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>Delivery Address (Optional)</label>
+        <input id="custSignAddr" placeholder="House no., street, area, Purnea">
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>Create Password (min 6 chars) *</label>
+        <input id="custSignPass" type="password" placeholder="Create a password" onkeydown="if(event.key==='Enter')customerSignup()">
+      </div>
+      <div id="custSignErr" class="muted" style="color:var(--danger);margin-bottom:6px"></div>
+      <button type="button" class="primary" id="custSignBtn" onclick="customerSignup()">Create Account &amp; Continue</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 <div class="cart-popup" id="cartPopup" role="status" aria-live="polite">
@@ -579,7 +684,292 @@ let ADMIN_MESSAGES = [];
 let CURRENT_CAT = 'cat_fruits';
 let ALL_CAT_FILTER = 'all';
 let ADMIN_SESSION = null;
+let CUSTOMER_USER = null;
+let CUSTOMER_PROFILE = null;
+let PENDING_CART_PRODUCT_ID = null;
 let lastOrderCode = '';
+
+function phoneToEmail(phone) {
+  return String(phone || '').trim() + '@customer.hardamart.in';
+}
+
+function updateAuthUI() {
+  const hdrBtn = document.getElementById('authHeaderBtn');
+  const ordBtn = document.getElementById('ordersHeaderBtn');
+  if (CUSTOMER_USER && CUSTOMER_USER.app_metadata?.role !== 'admin') {
+    const labelName = (CUSTOMER_PROFILE?.full_name || CUSTOMER_USER.user_metadata?.full_name || 'Profile').split(' ')[0];
+    hdrBtn.textContent = '👤 ' + labelName;
+    ordBtn.classList.remove('hidden');
+  } else {
+    hdrBtn.textContent = '👤 Login / Signup';
+    ordBtn.classList.add('hidden');
+  }
+}
+
+function onAuthBtnClick() {
+  if (CUSTOMER_USER && CUSTOMER_USER.app_metadata?.role !== 'admin') {
+    go('profile');
+  } else {
+    openAuthModal('login');
+  }
+}
+
+function openAuthModal(tab = 'login', reason = '') {
+  switchAuthTab(tab);
+  document.getElementById('authReasonMsg').textContent = reason || 'Shopping aur order track karne ke liye Login ya Signup karein.';
+  document.getElementById('custLoginErr').textContent = '';
+  document.getElementById('custSignErr').textContent = '';
+  document.getElementById('authModal').classList.add('show');
+}
+
+function closeAuthModal() {
+  document.getElementById('authModal').classList.remove('show');
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('tabBtnLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabBtnSignup').classList.toggle('active', tab === 'signup');
+  document.getElementById('authLoginForm').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('authSignupForm').classList.toggle('hidden', tab !== 'signup');
+}
+
+async function loadCustomerProfile() {
+  if (!CUSTOMER_USER) { CUSTOMER_PROFILE = null; updateAuthUI(); return; }
+  const { data } = await sb.from('customer_profiles').select('*').eq('id', CUSTOMER_USER.id).maybeSingle();
+  CUSTOMER_PROFILE = data || {
+    id: CUSTOMER_USER.id,
+    full_name: CUSTOMER_USER.user_metadata?.full_name || '',
+    phone: CUSTOMER_USER.user_metadata?.phone || '',
+    email: CUSTOMER_USER.user_metadata?.contact_email || '',
+    address: '',
+    city: 'Purnea',
+    pin: ''
+  };
+  updateAuthUI();
+}
+
+async function restoreCustomerSession() {
+  const { data } = await sb.auth.getSession();
+  const u = data?.session?.user || null;
+  if (u && u.app_metadata?.role !== 'admin') {
+    CUSTOMER_USER = u;
+    await loadCustomerProfile();
+  } else {
+    CUSTOMER_USER = null;
+    CUSTOMER_PROFILE = null;
+    updateAuthUI();
+  }
+}
+
+async function finishPendingCartAction() {
+  if (PENDING_CART_PRODUCT_ID !== null) {
+    const pid = PENDING_CART_PRODUCT_ID;
+    PENDING_CART_PRODUCT_ID = null;
+    const id = String(pid);
+    cart[id] = (cart[id] || 0) + 1;
+    saveCart();
+    const prod = PRODUCTS.find(x => String(x.id) === id);
+    showCartPopup(prod ? prod.name : 'Product');
+  }
+}
+
+async function customerLogin() {
+  const phone = document.getElementById('custLoginPhone').value.trim();
+  const password = document.getElementById('custLoginPass').value;
+  const errEl = document.getElementById('custLoginErr');
+  errEl.textContent = '';
+  if (!/^[6-9]\d{9}$/.test(phone) || !password) {
+    errEl.textContent = 'Sahi 10-digit Mobile Number aur Password bharein.';
+    return;
+  }
+  const btn = document.getElementById('custLoginBtn');
+  btn.disabled = true; btn.textContent = 'Logging in...';
+  const { data, error } = await sb.auth.signInWithPassword({ email: phoneToEmail(phone), password });
+  btn.disabled = false; btn.textContent = 'Login & Continue';
+  if (error) { errEl.textContent = error.message; return; }
+  CUSTOMER_USER = data.user;
+  await loadCustomerProfile();
+  closeAuthModal();
+  showToast('Welcome back, ' + (CUSTOMER_PROFILE?.full_name || phone) + '!');
+  await finishPendingCartAction();
+}
+
+async function customerSignup() {
+  const full_name = document.getElementById('custSignName').value.trim();
+  const phone = document.getElementById('custSignPhone').value.trim();
+  const email = document.getElementById('custSignEmail').value.trim();
+  const address = document.getElementById('custSignAddr').value.trim();
+  const password = document.getElementById('custSignPass').value;
+  const errEl = document.getElementById('custSignErr');
+  errEl.textContent = '';
+  if (!full_name || !/^[6-9]\d{9}$/.test(phone) || password.length < 6) {
+    errEl.textContent = 'Full Name, 10-digit Mobile Number aur kam se kam 6 characters ka Password bharein.';
+    return;
+  }
+  const btn = document.getElementById('custSignBtn');
+  btn.disabled = true; btn.textContent = 'Creating Account...';
+  const { data, error } = await sb.auth.signUp({
+    email: phoneToEmail(phone),
+    password,
+    options: { data: { full_name, phone, contact_email: email } }
+  });
+  if (error) {
+    btn.disabled = false; btn.textContent = 'Create Account & Continue';
+    errEl.textContent = error.message;
+    return;
+  }
+  if (!data.session) {
+    const loginAttempt = await sb.auth.signInWithPassword({ email: phoneToEmail(phone), password });
+    if (loginAttempt.error) {
+      btn.disabled = false; btn.textContent = 'Create Account & Continue';
+      errEl.textContent = loginAttempt.error.message;
+      return;
+    }
+    CUSTOMER_USER = loginAttempt.data.user;
+  } else {
+    CUSTOMER_USER = data.user;
+  }
+
+  await sb.from('customer_profiles').upsert({
+    id: CUSTOMER_USER.id,
+    full_name,
+    phone,
+    email,
+    address,
+    city: 'Purnea',
+    pin: ''
+  });
+
+  btn.disabled = false; btn.textContent = 'Create Account & Continue';
+  await loadCustomerProfile();
+  closeAuthModal();
+  showToast('Account created! Welcome, ' + full_name);
+  await finishPendingCartAction();
+}
+
+async function customerLogout() {
+  await sb.auth.signOut();
+  CUSTOMER_USER = null;
+  CUSTOMER_PROFILE = null;
+  updateAuthUI();
+  showToast('Logged out successfully');
+  go('home');
+}
+
+async function drawProfilePage() {
+  const el = document.getElementById('profileContent');
+  if (!CUSTOMER_USER) {
+    el.innerHTML = `<div class="panel empty">
+      <div class="emoji">👤</div>
+      <h2>Login Required</h2>
+      <p class="muted">Apni profile aur saved address dekhne ke liye Login / Signup karein.</p>
+      <button type="button" class="primary" style="max-width:260px" onclick="openAuthModal('login')">Login / Signup</button>
+    </div>`;
+    renderContactBlock('profileContact', 'profile');
+    return;
+  }
+  await loadCustomerProfile();
+  const p = CUSTOMER_PROFILE || {};
+  el.innerHTML = `
+    <div class="profile-banner">
+      <div>
+        <h2>👤 ${escHtml(p.full_name || 'Harda Mart Customer')}</h2>
+        <p>📱 ${escHtml(p.phone || '')} ${p.email ? ' • ✉ ' + escHtml(p.email) : ''}</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn-outline" onclick="go('orders')">📦 My Orders</button>
+        <button type="button" class="btn-danger" onclick="customerLogout()">Logout</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Saved Profile &amp; Delivery Address</h3>
+      <div class="formgrid">
+        <div class="field"><label>Full Name *</label><input id="profName" value="${escHtml(p.full_name || '')}"></div>
+        <div class="field"><label>Mobile Number *</label><input id="profPhone" value="${escHtml(p.phone || '')}" readonly style="background:#f4f5f4"></div>
+        <div class="field"><label>Email (Optional)</label><input id="profEmail" value="${escHtml(p.email || '')}" placeholder="you@example.com"></div>
+        <div class="field"><label>City *</label><input id="profCity" value="${escHtml(p.city || 'Purnea')}"></div>
+        <div class="field full"><label>Full Delivery Address</label><textarea id="profAddr" rows="2" placeholder="House no., street, area">${escHtml(p.address || '')}</textarea></div>
+        <div class="field"><label>PIN Code</label><input id="profPin" maxlength="6" inputmode="numeric" value="${escHtml(p.pin || '')}" placeholder="854301"></div>
+      </div>
+      <button type="button" class="primary" onclick="saveCustomerProfile()">Save Profile Details</button>
+    </div>`;
+  renderContactBlock('profileContact', 'profile');
+}
+
+async function saveCustomerProfile() {
+  if (!CUSTOMER_USER) return;
+  const full_name = document.getElementById('profName').value.trim();
+  const phone = document.getElementById('profPhone').value.trim();
+  const email = document.getElementById('profEmail').value.trim();
+  const city = document.getElementById('profCity').value.trim() || 'Purnea';
+  const address = document.getElementById('profAddr').value.trim();
+  const pin = document.getElementById('profPin').value.trim();
+  if (!full_name) { alert('Full Name required hai.'); return; }
+  const { error } = await sb.from('customer_profiles').upsert({
+    id: CUSTOMER_USER.id,
+    full_name,
+    phone,
+    email,
+    city,
+    address,
+    pin,
+    updated_at: new Date().toISOString()
+  });
+  if (error) { alert('Profile save error: ' + error.message); return; }
+  await loadCustomerProfile();
+  showToast('Profile saved successfully!');
+}
+
+async function drawMyOrdersPage() {
+  const el = document.getElementById('myOrdersContent');
+  if (!CUSTOMER_USER) {
+    el.innerHTML = `<div class="panel empty">
+      <div class="emoji">📦</div>
+      <h2>Login Required</h2>
+      <p class="muted">Apne orders dekhne ke liye Login karein.</p>
+      <button type="button" class="primary" style="max-width:260px" onclick="openAuthModal('login')">Login / Signup</button>
+    </div>`;
+    renderContactBlock('ordersContact', 'my_orders');
+    return;
+  }
+  el.innerHTML = '<div class="panel"><p class="muted">Loading your orders...</p></div>';
+  const { data, error } = await sb.from('orders').select('*').eq('user_id', CUSTOMER_USER.id).order('created_at', { ascending: false });
+  if (error) {
+    el.innerHTML = `<div class="panel"><p style="color:var(--danger)">${escHtml(error.message)}</p></div>`;
+    renderContactBlock('ordersContact', 'my_orders');
+    return;
+  }
+  if (!data || !data.length) {
+    el.innerHTML = `<div class="panel empty">
+      <div class="emoji">🛒</div>
+      <h2>Abhi tak koi order nahi hai</h2>
+      <p class="muted">Products add karke apna pehla order place karein.</p>
+      <button type="button" class="primary" style="max-width:240px" onclick="go('home')">Shop Now</button>
+    </div>`;
+    renderContactBlock('ordersContact', 'my_orders');
+    return;
+  }
+  el.innerHTML = data.map(o => {
+    const items = Array.isArray(o.items) ? o.items : [];
+    return `<div class="ordercard">
+      <div class="orderhead">
+        <div>
+          <b>Order #${escHtml(o.order_code)}</b>
+          <span class="badge ${statusBadgeClass(o.status)}">${escHtml(o.status)}</span>
+          <div class="muted" style="margin-top:4px">${new Date(o.created_at).toLocaleString('en-IN')} • Payment: <b>${escHtml(o.payment_method)}</b></div>
+        </div>
+        <div style="font-size:17px;font-weight:bold;color:var(--dark)">${money(o.total)}</div>
+      </div>
+      <div style="font-size:13px;line-height:1.6">
+        <div><b>Delivery To:</b> ${escHtml(o.customer_name)} (${escHtml(o.phone)}) — ${escHtml(o.address)}, ${escHtml(o.city)} - ${escHtml(o.pin)}</div>
+        <div style="margin-top:8px;background:#f8faf7;padding:9px 11px;border-radius:8px">
+          ${items.map(it => `• ${escHtml(it.name)} × ${Number(it.qty)} = <b>${money(it.subtotal)}</b>`).join('<br>')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  renderContactBlock('ordersContact', 'my_orders');
+}
 
 function escHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -660,6 +1050,11 @@ function updateCount() {
 }
 
 function addToCart(productId, btnEl) {
+  if (!CUSTOMER_USER || CUSTOMER_USER.app_metadata?.role === 'admin') {
+    PENDING_CART_PRODUCT_ID = productId;
+    openAuthModal('login', 'Add to Cart karne ke liye pehle apna Mobile Number se Login ya Signup karein.');
+    return;
+  }
   const id = String(productId);
   cart[id] = (cart[id] || 0) + 1;
   saveCart();
@@ -759,6 +1154,18 @@ function removeItem(id) {
 }
 
 function drawCheckout() {
+  if (CUSTOMER_PROFILE) {
+    const nEl = document.getElementById('name');
+    const pEl = document.getElementById('phone');
+    const aEl = document.getElementById('address');
+    const cEl = document.getElementById('city');
+    const pinEl = document.getElementById('pin');
+    if (nEl && !nEl.value && CUSTOMER_PROFILE.full_name) nEl.value = CUSTOMER_PROFILE.full_name;
+    if (pEl && !pEl.value && CUSTOMER_PROFILE.phone) pEl.value = CUSTOMER_PROFILE.phone;
+    if (aEl && !aEl.value && CUSTOMER_PROFILE.address) aEl.value = CUSTOMER_PROFILE.address;
+    if (cEl && CUSTOMER_PROFILE.city) cEl.value = CUSTOMER_PROFILE.city;
+    if (pinEl && !pinEl.value && CUSTOMER_PROFILE.pin) pinEl.value = CUSTOMER_PROFILE.pin;
+  }
   document.getElementById('checkoutSummary').innerHTML =
     '<h3>Order Summary</h3>' +
     cartRows().map(x => `<div class="sumline"><span>${escHtml(x.p.name)} × ${x.q}</span><b>${money(x.subtotal)}</b></div>`).join('') +
@@ -766,6 +1173,10 @@ function drawCheckout() {
 }
 
 async function placeOrder() {
+  if (!CUSTOMER_USER) {
+    openAuthModal('login', 'Order place karne ke liye Login ya Signup karein.');
+    return;
+  }
   const rows = cartRows();
   if (!rows.length) { alert('Your cart is empty'); return; }
   const customer_name = document.getElementById('name').value.trim();
@@ -794,6 +1205,7 @@ async function placeOrder() {
   btn.textContent = 'Placing Order...';
 
   const { error } = await sb.from('orders').insert({
+    user_id: CUSTOMER_USER.id,
     order_code,
     customer_name,
     phone,
@@ -815,6 +1227,19 @@ async function placeOrder() {
     alert('Order save error: ' + error.message);
     return;
   }
+
+  // Update saved profile delivery details for convenience
+  await sb.from('customer_profiles').upsert({
+    id: CUSTOMER_USER.id,
+    full_name: customer_name,
+    phone: CUSTOMER_PROFILE?.phone || phone,
+    email: CUSTOMER_PROFILE?.email || '',
+    address,
+    city,
+    pin,
+    updated_at: new Date().toISOString()
+  });
+  await loadCustomerProfile();
 
   lastOrderCode = order_code;
   document.getElementById('trackCode').value = order_code;
@@ -1029,10 +1454,13 @@ function go(page, push = true) {
     allcategories: () => { document.getElementById('allcategoriesPage').classList.add('active'); drawAllCategoriesPage(); },
     cart: () => { document.getElementById('cartPage').classList.add('active'); drawCart(); },
     checkout: () => {
+      if (!CUSTOMER_USER) { openAuthModal('login', 'Checkout karne ke liye pehle Login karein.'); return; }
       if (!countCart()) { go('cart', false); return; }
       document.getElementById('checkoutPage').classList.add('active');
       drawCheckout();
     },
+    profile: () => { document.getElementById('profilePage').classList.add('active'); drawProfilePage(); },
+    orders: () => { document.getElementById('ordersPage').classList.add('active'); drawMyOrdersPage(); },
     success: () => document.getElementById('successPage').classList.add('active'),
     offers: () => { document.getElementById('offersPage').classList.add('active'); drawOffersPage(); },
     bestsellers: () => { document.getElementById('bestsellersPage').classList.add('active'); drawBestSellersPage(); },
@@ -1333,14 +1761,47 @@ async function deleteMessage(id) {
   await loadAdminData();
 }
 
+let heroIdx = 0;
+let heroTimer = null;
+function setHero(i) {
+  const track = document.getElementById('heroTrack');
+  if (!track) return;
+  heroIdx = ((i % 4) + 4) % 4;
+  track.style.transform = `translateX(-${heroIdx * 100}%)`;
+  document.querySelectorAll('#heroDots .hero-dot').forEach((d, idx) => d.classList.toggle('active', idx === heroIdx));
+}
+function moveHero(delta) {
+  setHero(heroIdx + delta);
+  startHeroAuto();
+}
+function startHeroAuto() {
+  clearInterval(heroTimer);
+  heroTimer = setInterval(() => setHero(heroIdx + 1), 3500);
+}
+function initHeroSlider() {
+  const slider = document.getElementById('heroSlider');
+  if (!slider) return;
+  let touchX = 0;
+  slider.addEventListener('mouseenter', () => clearInterval(heroTimer));
+  slider.addEventListener('mouseleave', startHeroAuto);
+  slider.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; clearInterval(heroTimer); }, { passive: true });
+  slider.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 40) setHero(heroIdx + (dx < 0 ? 1 : -1));
+    startHeroAuto();
+  }, { passive: true });
+  startHeroAuto();
+}
+
 async function init() {
   document.getElementById('logo').src = A.logo;
   document.getElementById('footLogo').src = A.footLogo;
   ['hero', 'promo1', 'promo2'].forEach(x => { document.getElementById(x).src = A[x]; });
+  initHeroSlider();
   renderCategoriesUI();
   populateAdminSelects();
   updateCount();
-  await loadCatalog();
+  await Promise.all([restoreCustomerSession(), loadCatalog()]);
   if (location.hash && location.hash !== '#home') window.onpopstate();
 }
 
