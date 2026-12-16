@@ -249,19 +249,20 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
     </div>
     <div class="headactions" id="accountMenuWrap">
       <button class="cartpill" type="button" onclick="go('cart')">🛒 My Cart <span id="cartCount">0</span></button>
-      <button class="dotbtn hidden" id="moreMenuBtn" type="button" aria-label="Account Menu" onclick="toggleAccountMenu(event)">⋮</button>
+      <button class="dotbtn" id="moreMenuBtn" type="button" aria-label="Account Menu" onclick="toggleAccountMenu(event)">⋮</button>
       <div class="acctmenu" id="accountMenu">
         <div class="accthead">
-          <b id="acctName">Harda Mart Customer</b>
-          <span id="acctPhone"></span>
+          <b id="acctName">Welcome to Harda Mart</b>
+          <span id="acctPhone">Login / Signup with Name &amp; Phone</span>
         </div>
-        <button type="button" class="acctitem" onclick="closeAccountMenu();go('profile')">👤 My Profile</button>
-        <button type="button" class="acctitem" onclick="closeAccountMenu();go('orders')">📦 My Orders</button>
+        <button type="button" class="acctitem hidden" id="menuLoginBtn" onclick="closeAccountMenu();openAuthModal('login')">🔑 Login / Signup</button>
+        <button type="button" class="acctitem hidden" id="menuProfileBtn" onclick="closeAccountMenu();go('profile')">👤 My Profile</button>
+        <button type="button" class="acctitem hidden" id="menuOrdersBtn" onclick="closeAccountMenu();go('orders')">📦 My Orders</button>
         <button type="button" class="acctitem" onclick="closeAccountMenu();go('track')">📍 Track Order</button>
         <button type="button" class="acctitem" onclick="closeAccountMenu();go('offers')">🎁 Today's Offers</button>
         <button type="button" class="acctitem" onclick="closeAccountMenu();go('contact')">📞 Help &amp; Contact</button>
-        <div class="acctdiv"></div>
-        <button type="button" class="acctitem danger" onclick="closeAccountMenu();customerLogout()">🚪 Logout</button>
+        <div class="acctdiv hidden" id="menuLogoutDiv"></div>
+        <button type="button" class="acctitem danger hidden" id="menuLogoutBtn" onclick="closeAccountMenu();customerLogout()">🚪 Logout</button>
       </div>
     </div>
   </header>
@@ -373,7 +374,10 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
 
 <section class="page" id="ordersPage">
   <button class="back" onclick="go('home')">← Back to Home</button>
-  <h1>My Orders</h1>
+  <div class="sectionhead" style="margin-top:6px">
+    <h1 style="margin:0">My Orders</h1>
+    <button type="button" class="btn-outline" onclick="drawMyOrdersPage()">↻ Refresh Orders</button>
+  </div>
   <div id="myOrdersContent"></div>
   <div id="ordersContact"></div>
 </section>
@@ -383,10 +387,11 @@ footer{background:#1e1e1e;color:#fff;margin-top:26px}
     <div class="tick">✓</div>
     <h1>Order Placed Successfully!</h1>
     <p id="orderMsg">Thank you for shopping with Harda Mart.</p>
-    <p class="muted">Aapke order ki sabhi details Harda Mart Admin Panel me save ho gayi hain.</p>
+    <div id="successReceipt" style="max-width:520px;margin:16px auto;text-align:left"></div>
     <div style="max-width:340px;margin:16px auto 0;display:flex;gap:10px;flex-direction:column">
-      <button class="primary" type="button" onclick="go('orders')">View My Orders</button>
-      <button class="btn-outline" type="button" onclick="go('home')">Continue Shopping</button>
+      <button class="primary" type="button" onclick="go('orders')">📦 View My Orders</button>
+      <button class="btn-outline" type="button" onclick="go('track')">📍 Track This Order</button>
+      <button class="btn-outline" type="button" onclick="go('home')">🛒 Continue Shopping</button>
     </div>
   </div>
 </section>
@@ -676,15 +681,20 @@ function phoneToEmail(phone) {
 }
 
 function updateAuthUI() {
-  const moreBtn = document.getElementById('moreMenuBtn');
   const loggedIn = Boolean(CUSTOMER_USER && CUSTOMER_USER.app_metadata?.role !== 'admin');
-  moreBtn.classList.toggle('hidden', !loggedIn);
+  document.getElementById('menuLoginBtn')?.classList.toggle('hidden', loggedIn);
+  document.getElementById('menuProfileBtn')?.classList.toggle('hidden', !loggedIn);
+  document.getElementById('menuOrdersBtn')?.classList.toggle('hidden', !loggedIn);
+  document.getElementById('menuLogoutDiv')?.classList.toggle('hidden', !loggedIn);
+  document.getElementById('menuLogoutBtn')?.classList.toggle('hidden', !loggedIn);
+
   if (loggedIn) {
     document.getElementById('acctName').textContent = CUSTOMER_PROFILE?.full_name || CUSTOMER_USER.user_metadata?.full_name || 'Harda Mart Customer';
     const ph = CUSTOMER_PROFILE?.phone || CUSTOMER_USER.user_metadata?.phone || '';
     document.getElementById('acctPhone').textContent = ph ? '📱 ' + ph : '';
   } else {
-    closeAccountMenu();
+    document.getElementById('acctName').textContent = 'Welcome to Harda Mart';
+    document.getElementById('acctPhone').textContent = 'Name & Phone se Login karein';
   }
 }
 
@@ -928,7 +938,10 @@ async function drawMyOrdersPage() {
           <span class="badge ${statusBadgeClass(o.status)}">${escHtml(o.status)}</span>
           <div class="muted" style="margin-top:4px">${new Date(o.created_at).toLocaleString('en-IN')} • Payment: <b>${escHtml(o.payment_method)}</b></div>
         </div>
-        <div style="font-size:17px;font-weight:bold;color:var(--dark)">${money(o.total)}</div>
+        <div style="text-align:right">
+          <div style="font-size:17px;font-weight:bold;color:var(--dark)">${money(o.total)}</div>
+          <button type="button" class="btn-outline" style="padding:5px 10px;font-size:11px;margin-top:5px" onclick='reorderItems(${JSON.stringify(items).replace(/'/g, "&#39;")})'>🔄 Order Again</button>
+        </div>
       </div>
       <div style="font-size:13px;line-height:1.6">
         <div><b>Delivery To:</b> ${escHtml(o.customer_name)} (${escHtml(o.phone)}) — ${escHtml(o.address)}, ${escHtml(o.city)} - ${escHtml(o.pin)}</div>
@@ -939,6 +952,20 @@ async function drawMyOrdersPage() {
     </div>`;
   }).join('');
   renderContactBlock('ordersContact', 'my_orders');
+}
+
+function reorderItems(items) {
+  if (!Array.isArray(items) || !items.length) return;
+  items.forEach(it => {
+    const p = PRODUCTS.find(x => String(x.id) === String(it.id)) || PRODUCTS.find(x => x.name === it.name);
+    if (p) {
+      const k = String(p.id);
+      cart[k] = (cart[k] || 0) + Number(it.qty || 1);
+    }
+  });
+  saveCart();
+  showToast('Items added to cart!');
+  go('cart');
 }
 
 function escHtml(s) {
@@ -1234,6 +1261,23 @@ async function placeOrder() {
     if (msgEl) {
       msgEl.innerHTML =
         `Thank you, <b>${escHtml(customer_name)}</b>! Your <b>${escHtml(payment_method)}</b> order <b>${escHtml(order_code)}</b> for <b>${money(t.total)}</b> has been placed.`;
+    }
+    const recEl = document.getElementById('successReceipt');
+    if (recEl) {
+      recEl.innerHTML = `<div class="ordercard" style="background:#f9fcf8">
+        <div class="orderhead">
+          <div><b>Order #${escHtml(order_code)}</b> <span class="badge b-pending">Pending</span></div>
+          <b style="color:var(--dark)">${money(t.total)}</b>
+        </div>
+        <div style="font-size:13px;line-height:1.6">
+          <div><b>Customer:</b> ${escHtml(customer_name)} (${escHtml(phone)})</div>
+          <div><b>Address:</b> ${escHtml(address)}, ${escHtml(city)} - ${escHtml(pin)}</div>
+          <div><b>Payment:</b> ${escHtml(payment_method)}</div>
+          <div style="margin-top:6px;border-top:1px dashed #d6ded5;padding-top:6px">
+            ${items.map(it => `• ${escHtml(it.name)} × ${Number(it.qty)} = <b>${money(it.subtotal)}</b>`).join('<br>')}
+          </div>
+        </div>
+      </div>`;
     }
     cart = {};
     saveCart();
