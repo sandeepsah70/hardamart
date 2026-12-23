@@ -1,8 +1,8 @@
 // Gift Basket — Shared Data & Backend Connector
 // Works with live Supabase when configured, with automatic browser persistence fallback.
 
-const GB_SUPABASE_URL = '';
-const GB_SUPABASE_ANON_KEY = '';
+const GB_SUPABASE_URL = 'https://iexcwrpgnoiebkudhlcc.supabase.co';
+const GB_SUPABASE_ANON_KEY = 'sb_publishable_kLkQgM-tA3Qh-_yB1c7bew_avzsLz84';
 
 const GB_CATEGORIES = [
   { slug: 'all', name: 'All Collections', subtitle: 'Complete Gift Gallery', image_url: './assets/gift-3.jpg' },
@@ -153,6 +153,40 @@ function gbGetClient() {
     return window.supabase.createClient(cfg.url, cfg.anonKey);
   }
   return null;
+}
+
+async function gbAdminCall(method, body = null) {
+  const cfg = gbGetCfg();
+  if (!cfg.url || !cfg.anonKey) return null;
+  const res = await fetch(cfg.url + '/functions/v1/gb-admin', {
+    method,
+    headers: {
+      apikey: cfg.anonKey,
+      Authorization: 'Bearer ' + cfg.anonKey,
+      'Content-Type': 'application/json'
+    },
+    ...(body ? { body: JSON.stringify(body) } : {})
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.error || 'Admin API error');
+  return data;
+}
+
+async function gbFetchMyOrders(phone) {
+  const cfg = gbGetCfg();
+  if (!cfg.url || !cfg.anonKey) return null;
+  const res = await fetch(cfg.url + '/functions/v1/gb-my-orders', {
+    method: 'POST',
+    headers: {
+      apikey: cfg.anonKey,
+      Authorization: 'Bearer ' + cfg.anonKey,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ phone })
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  return Array.isArray(data?.orders) ? data.orders : null;
 }
 
 function gbReadLocal() {

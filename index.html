@@ -572,9 +572,12 @@ async function submitWelcomeGate() {
   };
 
   if (sb) {
-    await sb.from('visitor_leads').insert({
-      full_name, phone, occasion, source_page: 'welcome_gate', status: 'New'
-    }).catch(() => {});
+    try {
+      const { error } = await sb.from('visitor_leads').insert({
+        full_name, phone, occasion, source_page: 'welcome_gate', status: 'New'
+      });
+      if (error) console.warn('Lead sync error:', error.message);
+    } catch (e) {}
   }
 
   // Always save synced local lead record too so Admin on same device sees every entry immediately
@@ -920,7 +923,40 @@ async function placeOrder() {
   };
 
   if (sb) {
-    await sb.from('orders').insert(orderObj).catch(() => {});
+    try {
+      const { error } = await sb.from('orders').insert({
+        order_code: orderObj.order_code,
+        customer_name: orderObj.customer_name,
+        phone: orderObj.phone,
+        address: orderObj.address,
+        city: orderObj.city,
+        pin: orderObj.pin,
+        occasion: orderObj.occasion,
+        gift_note: orderObj.gift_note,
+        custom_photo_url: orderObj.custom_photo_url,
+        payment_method: orderObj.payment_method,
+        items: orderObj.items,
+        subtotal: orderObj.subtotal,
+        delivery_fee: orderObj.delivery_fee,
+        total: orderObj.total,
+        status: 'Pending'
+      });
+      if (error) {
+        btn.disabled = false;
+        btn.textContent = 'PLACE GIFT ORDER →';
+        errEl.textContent = 'Order save nahi ho paya: ' + error.message;
+        return;
+      }
+      // Also record lead if visitor placed order directly after switching details
+      await sb.from('visitor_leads').insert({
+        full_name: customer_name, phone, occasion, source_page: 'checkout', status: 'Converted'
+      });
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'PLACE GIFT ORDER →';
+      errEl.textContent = 'Order error: ' + (e?.message || 'Please retry');
+      return;
+    }
   }
 
   const st = gbReadLocal();
@@ -962,11 +998,21 @@ async function placeOrder() {
   go('success');
 }
 
-function drawOrdersPage() {
+async function drawOrdersPage() {
   const el = document.getElementById('myOrdersList');
   const phone = VISITOR?.phone || '';
-  const st = gbReadLocal();
-  const mine = st.orders.filter(o => !phone || o.phone === phone);
+  el.innerHTML = '<div class="panel"><p class="muted">Loading your orders...</p></div>';
+
+  let mine = [];
+  if (phone && sb) {
+    const remote = await gbFetchMyOrders(phone).catch(() => null);
+    if (Array.isArray(remote)) mine = remote;
+  }
+  if (!mine.length) {
+    const st = gbReadLocal();
+    mine = st.orders.filter(o => !phone || o.phone === phone);
+  }
+
   if (!mine.length) {
     el.innerHTML = `<div class="panel" style="text-align:center;padding:42px 16px">
       <div style="font-size:44px">📦</div>
@@ -1022,7 +1068,10 @@ async function submitContact() {
     return;
   }
   if (sb) {
-    await sb.from('contact_messages').insert({ name, phone, message }).catch(() => {});
+    try {
+      const { error } = await sb.from('contact_messages').insert({ name, phone, message });
+      if (error) { alert('Send error: ' + error.message); return; }
+    } catch (e) {}
   }
   const st = gbReadLocal();
   st.nextId = (st.nextId || 100) + 1;

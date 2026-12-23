@@ -186,24 +186,31 @@ function switchTab(t) {
 }
 
 async function loadAdminAll() {
-  const sb = gbGetClient();
+  const cfg = gbGetCfg();
   const st = gbReadLocal();
 
-  if (sb) {
-    document.getElementById('modeBanner').innerHTML = `<span>🟢 <b>Live Supabase Connected:</b> ${gbEsc(gbGetCfg().url)}</span><button type="button" class="btn-out" onclick="switchTab('settings')">Settings</button>`;
-    const [lRes, oRes, pRes, mRes] = await Promise.all([
-      sb.from('visitor_leads').select('*').order('created_at', { ascending: false }),
-      sb.from('orders').select('*').order('created_at', { ascending: false }),
-      sb.from('products').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
-      sb.from('contact_messages').select('*').order('created_at', { ascending: false })
-    ]);
-    LEADS = (!lRes.error && lRes.data) ? lRes.data : st.leads;
-    ORDERS = (!oRes.error && oRes.data) ? oRes.data : st.orders;
-    PRODUCTS = (!pRes.error && pRes.data && pRes.data.length) ? pRes.data : st.products;
-    MESSAGES = (!mRes.error && mRes.data) ? mRes.data : st.messages;
+  if (cfg.url && cfg.anonKey) {
+    try {
+      const data = await gbAdminCall('GET');
+      LEADS = data.leads || [];
+      ORDERS = data.orders || [];
+      PRODUCTS = data.products || [];
+      MESSAGES = data.messages || [];
+      document.getElementById('modeBanner').innerHTML =
+        `<span>🟢 <b>Live Supabase Connected:</b> ${gbEsc(cfg.url)}</span>` +
+        `<button type="button" class="btn-out" onclick="loadAdminAll()">↻ Sync Now</button>`;
+    } catch (e) {
+      document.getElementById('modeBanner').innerHTML =
+        `<span style="color:var(--danger)">⚠ <b>Supabase Error:</b> ${gbEsc(e.message)}</span>` +
+        `<button type="button" class="btn-out" onclick="loadAdminAll()">Retry</button>`;
+      LEADS = st.leads || [];
+      ORDERS = st.orders || [];
+      PRODUCTS = st.products || [];
+      MESSAGES = st.messages || [];
+    }
   } else {
     document.getElementById('modeBanner').innerHTML =
-      `<span>🟡 <b>Browser Sync Mode Active:</b> Same-browser visitors &amp; orders turant yahan dikhte hain. Multi-device live database ke liye Settings me naya Supabase Project connect karein.</span>` +
+      `<span>🟡 <b>Browser Sync Mode Active:</b> Connect Supabase in Settings for live multi-device sync.</span>` +
       `<button type="button" class="btn-out" onclick="switchTab('settings')">⚙ Connect Supabase</button>`;
     LEADS = st.leads || [];
     ORDERS = st.orders || [];
@@ -256,22 +263,14 @@ function renderLeads() {
 }
 
 async function updateLeadStatus(id, status) {
-  const sb = gbGetClient();
-  if (sb) await sb.from('visitor_leads').update({ status }).eq('id', id).catch(() => {});
-  const st = gbReadLocal();
-  const item = st.leads.find(x => Number(x.id) === Number(id));
-  if (item) { item.status = status; gbWriteLocal(st); }
+  try { await gbAdminCall('POST', { action: 'update_lead', id, status }); } catch (e) { alert(e.message); return; }
   toast('Lead status updated to ' + status);
   await loadAdminAll();
 }
 
 async function deleteLead(id) {
   if (!confirm('Is visitor lead ko delete karein?')) return;
-  const sb = gbGetClient();
-  if (sb) await sb.from('visitor_leads').delete().eq('id', id).catch(() => {});
-  const st = gbReadLocal();
-  st.leads = st.leads.filter(x => Number(x.id) !== Number(id));
-  gbWriteLocal(st);
+  try { await gbAdminCall('POST', { action: 'delete_lead', id }); } catch (e) { alert(e.message); return; }
   toast('Lead deleted');
   await loadAdminAll();
 }
@@ -322,22 +321,14 @@ function renderOrders() {
 }
 
 async function updateOrderStatus(id, status) {
-  const sb = gbGetClient();
-  if (sb) await sb.from('orders').update({ status }).eq('id', id).catch(() => {});
-  const st = gbReadLocal();
-  const o = st.orders.find(x => Number(x.id) === Number(id));
-  if (o) { o.status = status; gbWriteLocal(st); }
+  try { await gbAdminCall('POST', { action: 'update_order', id, status }); } catch (e) { alert(e.message); return; }
   toast('Order status updated to ' + status);
   await loadAdminAll();
 }
 
 async function deleteOrder(id) {
   if (!confirm('Is order ko delete karein?')) return;
-  const sb = gbGetClient();
-  if (sb) await sb.from('orders').delete().eq('id', id).catch(() => {});
-  const st = gbReadLocal();
-  st.orders = st.orders.filter(x => Number(x.id) !== Number(id));
-  gbWriteLocal(st);
+  try { await gbAdminCall('POST', { action: 'delete_order', id }); } catch (e) { alert(e.message); return; }
   toast('Order deleted');
   await loadAdminAll();
 }
@@ -382,25 +373,23 @@ async function addProduct() {
   if (!name || !price || price <= 0) { alert('Product Title aur valid Selling Price bharein.'); return; }
   const discount_label = (mrp && mrp > price) ? Math.round(((mrp - price) / mrp) * 100) + '% OFF' : '';
 
-  const sb = gbGetClient();
+  let image_base64 = '';
+  let file_ext = '';
   if (file) {
-    if (sb) {
-      const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-z0-9]/gi, '');
-      const path = `prod_${Date.now()}.${ext}`;
-      const up = await sb.storage.from('product-images').upload(path, file, { upsert: true });
-      if (!up.error) image_url = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
-    } else {
-      image_url = await readDataUrl(file);
-    }
+    const dataUrl = await readDataUrl(file);
+    image_base64 = String(dataUrl).split(',')[1] || '';
+    file_ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-z0-9]/gi, '').toLowerCase();
   }
 
-  const item = { name, category_slug, price, mrp, discount_label, size_info, description, image_url, is_featured: true, in_stock: true, sort_order: 200 };
-  if (sb) await sb.from('products').insert(item).catch(() => {});
-
-  const st = gbReadLocal();
-  st.nextId = (st.nextId || 100) + 1;
-  st.products.push({ id: st.nextId, ...item });
-  gbWriteLocal(st);
+  try {
+    await gbAdminCall('POST', {
+      action: 'add_product',
+      name, category_slug, price, mrp, discount_label, size_info, description, image_url, image_base64, file_ext
+    });
+  } catch (e) {
+    alert('Add product error: ' + e.message);
+    return;
+  }
 
   document.getElementById('npName').value = '';
   document.getElementById('npPrice').value = '';
@@ -415,11 +404,7 @@ async function addProduct() {
 
 async function removeProduct(id) {
   if (!confirm('Is product ko catalog se remove karein?')) return;
-  const sb = gbGetClient();
-  if (sb) await sb.from('products').delete().eq('id', id).catch(() => {});
-  const st = gbReadLocal();
-  st.products = st.products.filter(p => Number(p.id) !== Number(id));
-  gbWriteLocal(st);
+  try { await gbAdminCall('POST', { action: 'remove_product', id }); } catch (e) { alert(e.message); return; }
   toast('Product removed');
   await loadAdminAll();
 }
@@ -439,11 +424,7 @@ function renderMessages() {
 }
 
 async function deleteMessage(id) {
-  const sb = gbGetClient();
-  if (sb) await sb.from('contact_messages').delete().eq('id', id).catch(() => {});
-  const st = gbReadLocal();
-  st.messages = st.messages.filter(m => Number(m.id) !== Number(id));
-  gbWriteLocal(st);
+  try { await gbAdminCall('POST', { action: 'delete_message', id }); } catch (e) { alert(e.message); return; }
   await loadAdminAll();
 }
 
